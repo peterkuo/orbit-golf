@@ -2,7 +2,7 @@
 
 https://peterkuo.github.io/orbit-golf/
 
-**Orbit Golf (`v001 · Beta`)** is a calm, one-thumb gravitational slingshot golf game set in deep space. Pull back anywhere to aim, watch the curved gravity preview arc, and release to bend your probe around planets into the golden wormhole.
+**Orbit Golf (`v002 · Beta`)** is a calm, one-thumb gravitational slingshot golf game set in deep space. Pull back anywhere to aim, watch the curved gravity preview arc, and release to bend your probe around planets into the golden wormhole.
 
 ## Features
 

@@ -25,7 +25,7 @@
   --ghost: #6ec8c4;
   --radius: 12px;
   --tap-min: 44px;
-  --top-gap: 40px;
+  --top-gap: 16px;
   font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color-scheme: dark;
   background: var(--bg);
@@ -33,11 +33,11 @@
 }
 
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px, 6svh, 72px); }
+  :root { --top-gap: clamp(16px, 3svh, 36px); }
 }
 
 @media (max-height: 500px) {
-  :root { --top-gap: 28px; }
+  :root { --top-gap: 12px; }
 }
 
 * { box-sizing: border-box; }
@@ -213,6 +213,7 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 4px;
   min-height: 36px;
   padding: 4px 10px;
   border-radius: 999px;
@@ -223,6 +224,17 @@ button:disabled {
   font-weight: 600;
   letter-spacing: 0.02em;
   white-space: nowrap;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.stat-sep {
+  color: var(--muted);
+  opacity: 0.65;
 }
 
 .arena-wrap {
@@ -320,6 +332,8 @@ button:disabled {
   top: 50%;
   transform: translate(-50%, -50%);
   width: min(92%, 22rem);
+  max-height: calc(100% - 20px);
+  overflow-y: auto;
   padding: 20px 18px;
   border-radius: 18px;
   border: 1px solid var(--line-strong);
@@ -456,26 +470,56 @@ button:disabled {
   color: var(--accent);
 }
 
+.action-btn[aria-disabled="true"] {
+  opacity: 0.48;
+}
+
 .toast {
   position: fixed;
-  bottom: max(74px, calc(env(safe-area-inset-bottom, 0px) + 68px));
-  left: 50%;
+  inset: auto auto max(74px, calc(env(safe-area-inset-bottom, 0px) + 68px)) 50%;
   transform: translateX(-50%);
-  padding: 8px 16px;
+  margin: 0;
+  padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
   background: rgba(18, 26, 42, 0.96);
   color: var(--ink);
   font-size: 0.85rem;
-  max-width: calc(100vw - 32px);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  max-width: calc(100vw - 24px);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   pointer-events: none;
   z-index: 20;
 }
 
-.toast[hidden] { display: none; }
+.toast:not(:popover-open):not(.is-open) { display: none; }
+
+.toast.has-action { pointer-events: auto; }
+
+.toast-msg {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toast-undo {
+  min-width: auto;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(228, 197, 122, 0.45);
+  background: rgba(228, 197, 122, 0.16);
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.kbd-hint {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
 
 dialog {
   color: var(--ink);
@@ -640,7 +684,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
       </div>
       <div class="hud-stats" dir="ltr">
         <span class="stat-pill" id="holeProgress" aria-live="polite">1/3</span>
-        <span class="stat-pill"><span id="strokesNum">0</span>/<span id="parNum">2</span></span>
+        <span class="stat-pill" id="strokePill"><span id="strokesNum">0</span><span class="stat-sep" aria-hidden="true">·</span><span class="stat-label">P<span id="parNum">2</span></span></span>
       </div>
     </section>
 
@@ -696,7 +740,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     </nav>
   </main>
 
-  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
 
   <dialog id="helpDialog" aria-labelledby="guide">
     <form method="dialog" class="dialog-head">
@@ -711,6 +755,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 
     <h3 data-text="howToTitle">How to play</h3>
     <p data-text="howToPlay"></p>
+    <p class="kbd-hint" data-text="shortcutsHint"></p>
 
     <p data-text="fixedVersion"></p>
     <footer>
@@ -739,7 +784,7 @@ SOFTWARE.</pre></details>
     </footer>
   </dialog>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -810,7 +855,16 @@ const messages = {
     "timeoutHint": "Drift timeout — returned to tee",
     "dailyBadge": "Daily",
     "practiceBadge": "Practice",
-    "soundToggle": "Sound"
+    "soundToggle": "Sound",
+    "copiedHole": "Hole link copied — sink to include your ghost",
+    "copiedDaily": "Daily 3 scorecard & ghost link copied",
+    "shareDailyReport": "Share Daily 3",
+    "finishHoleFirst": "Sink this hole before advancing",
+    "cancelAimHint": "Release inside ring to cancel",
+    "undo": "Undo",
+    "resetDone": "Hole reset",
+    "dailyResetDone": "Started a fresh Daily 3 run",
+    "shortcutsHint": "Keys: R retry · N next · M mute · Esc cancel/recall"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -877,7 +931,16 @@ const messages = {
     "timeoutHint": "繞行過久，已回到發射台",
     "dailyBadge": "每日",
     "practiceBadge": "練習",
-    "soundToggle": "音效"
+    "soundToggle": "音效",
+    "copiedHole": "已複製本洞連結（進洞後可附帶幽靈軌跡）",
+    "copiedDaily": "已複製每日 3 洞戰績與幽靈連結",
+    "shareDailyReport": "分享每日戰績",
+    "finishHoleFirst": "請先將本洞打進蟲洞再前進下一洞",
+    "cancelAimHint": "在圈內放開即可取消出桿",
+    "undo": "復原",
+    "resetDone": "已重設本洞桿數",
+    "dailyResetDone": "已重新開始今日 3 洞挑戰",
+    "shortcutsHint": "快捷鍵：R 重來 · N 下一洞 · M 靜音 · Esc 取消／召回"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -944,7 +1007,16 @@ const messages = {
     "timeoutHint": "绕行过久，已回到发射台",
     "dailyBadge": "每日",
     "practiceBadge": "练习",
-    "soundToggle": "音效"
+    "soundToggle": "音效",
+    "copiedHole": "已复制本洞链接（进洞后可附带幽灵轨迹）",
+    "copiedDaily": "已复制每日 3 洞战绩与幽灵链接",
+    "shareDailyReport": "分享每日战绩",
+    "finishHoleFirst": "请先将本洞打进虫洞再进入下一洞",
+    "cancelAimHint": "在圈内松开即可取消击球",
+    "undo": "撤销",
+    "resetDone": "已重置本洞杆数",
+    "dailyResetDone": "已重新开始今日 3 洞挑战",
+    "shortcutsHint": "快捷键：R 重来 · N 下一洞 · M 静音 · Esc 取消／召回"
   },
   "ja": {
     "name": "日本語",
@@ -1011,7 +1083,16 @@ const messages = {
     "timeoutHint": "時間切れ。発射台へ戻りました",
     "dailyBadge": "デイリー",
     "practiceBadge": "練習",
-    "soundToggle": "音声"
+    "soundToggle": "音声",
+    "copiedHole": "ホールのリンクをコピーしました（カップインでゴースト付き）",
+    "copiedDaily": "デイリー3ホールの成績とリンクをコピーしました",
+    "shareDailyReport": "デイリー成績を共有",
+    "finishHoleFirst": "先にこのホールをクリアしてください",
+    "cancelAimHint": "円内で離すとキャンセル",
+    "undo": "元に戻す",
+    "resetDone": "ホールをリセットしました",
+    "dailyResetDone": "デイリー3ホールを最初から開始しました",
+    "shortcutsHint": "キー操作：R リトライ · N 次へ · M ミュート · Esc キャンセル/戻す"
   },
   "ko": {
     "name": "한국어",
@@ -1078,7 +1159,16 @@ const messages = {
     "timeoutHint": "시간 초과 — 티로 복귀",
     "dailyBadge": "데일리",
     "practiceBadge": "연습",
-    "soundToggle": "사운드"
+    "soundToggle": "사운드",
+    "copiedHole": "홀 링크 복사됨 (홀인 후 고스트 포함)",
+    "copiedDaily": "데일리 3홀 기록과 링크 복사됨",
+    "shareDailyReport": "데일리 기록 공유",
+    "finishHoleFirst": "먼저 이 홀을 완료하세요",
+    "cancelAimHint": "원 안에서 놓으면 취소",
+    "undo": "실행 취소",
+    "resetDone": "홀이 초기화되었습니다",
+    "dailyResetDone": "오늘의 데일리 3홀을 새로 시작했습니다",
+    "shortcutsHint": "단축키: R 다시하기 · N 다음 · M 음소거 · Esc 취소/회수"
   },
   "es": {
     "name": "Español",
@@ -1145,7 +1235,16 @@ const messages = {
     "timeoutHint": "Tiempo agotado",
     "dailyBadge": "Diario",
     "practiceBadge": "Práctica",
-    "soundToggle": "Sonido"
+    "soundToggle": "Sonido",
+    "copiedHole": "Enlace del hoyo copiado (emboca para incluir fantasma)",
+    "copiedDaily": "Tarjeta diaria de 3 hoyos copiada",
+    "shareDailyReport": "Compartir diario",
+    "finishHoleFirst": "Completa este hoyo antes de avanzar",
+    "cancelAimHint": "Suelta dentro del aro para cancelar",
+    "undo": "Deshacer",
+    "resetDone": "Hoyo reiniciado",
+    "dailyResetDone": "Nueva ronda diaria iniciada",
+    "shortcutsHint": "Teclas: R reiniciar · N siguiente · M silencio · Esc cancelar"
   },
   "pt": {
     "name": "Português",
@@ -1212,7 +1311,16 @@ const messages = {
     "timeoutHint": "Tempo esgotado",
     "dailyBadge": "Diário",
     "practiceBadge": "Treino",
-    "soundToggle": "Som"
+    "soundToggle": "Som",
+    "copiedHole": "Link do buraco copiado (acerte para incluir fantasma)",
+    "copiedDaily": "Placar diário de 3 buracos copiado",
+    "shareDailyReport": "Compartilhar diário",
+    "finishHoleFirst": "Conclua este buraco antes de avançar",
+    "cancelAimHint": "Solte dentro do círculo para cancelar",
+    "undo": "Desfazer",
+    "resetDone": "Buraco reiniciado",
+    "dailyResetDone": "Nova rodada diária iniciada",
+    "shortcutsHint": "Teclas: R tentar novamente · N próximo · M mudo · Esc cancelar"
   },
   "fr": {
     "name": "Français",
@@ -1279,7 +1387,16 @@ const messages = {
     "timeoutHint": "Temps écoulé",
     "dailyBadge": "Jour",
     "practiceBadge": "Libre",
-    "soundToggle": "Son"
+    "soundToggle": "Son",
+    "copiedHole": "Lien du trou copié (réussissez pour inclure le fantôme)",
+    "copiedDaily": "Carte du jour (3 trous) copiée",
+    "shareDailyReport": "Partager le score",
+    "finishHoleFirst": "Terminez ce trou avant de continuer",
+    "cancelAimHint": "Relâchez dans le cercle pour annuler",
+    "undo": "Annuler",
+    "resetDone": "Trou réinitialisé",
+    "dailyResetDone": "Nouvelle série quotidienne lancée",
+    "shortcutsHint": "Touches : R réessayer · N suivant · M muet · Échap annuler"
   },
   "de": {
     "name": "Deutsch",
@@ -1346,7 +1463,16 @@ const messages = {
     "timeoutHint": "Zeitlimit erreicht",
     "dailyBadge": "Täglich",
     "practiceBadge": "Üben",
-    "soundToggle": "Ton"
+    "soundToggle": "Ton",
+    "copiedHole": "Loch-Link kopiert (einlochen für Geist-Spur)",
+    "copiedDaily": "Tages-Scorecard (3 Löcher) kopiert",
+    "shareDailyReport": "Tagesergebnis teilen",
+    "finishHoleFirst": "Bitte erst dieses Loch abschließen",
+    "cancelAimHint": "Im Kreis loslassen zum Abbrechen",
+    "undo": "Rückgängig",
+    "resetDone": "Loch zurückgesetzt",
+    "dailyResetDone": "Neue Tagesrunde gestartet",
+    "shortcutsHint": "Tasten: R neu · N weiter · M stumm · Esc abbrechen"
   },
   "it": {
     "name": "Italiano",
@@ -1413,7 +1539,16 @@ const messages = {
     "timeoutHint": "Tempo scaduto",
     "dailyBadge": "Giorno",
     "practiceBadge": "Pratica",
-    "soundToggle": "Audio"
+    "soundToggle": "Audio",
+    "copiedHole": "Link della buca copiato (imbuca per includere il fantasma)",
+    "copiedDaily": "Scheda giornaliera di 3 buche copiata",
+    "shareDailyReport": "Condividi giornaliera",
+    "finishHoleFirst": "Completa questa buca prima di avanzare",
+    "cancelAimHint": "Rilascia nel cerchio per annullare",
+    "undo": "Annulla",
+    "resetDone": "Buca azzerata",
+    "dailyResetDone": "Nuova sfida giornaliera avviata",
+    "shortcutsHint": "Tasti: R riprova · N avanti · M muto · Esc annulla"
   },
   "ru": {
     "name": "Русский",
@@ -1480,7 +1615,16 @@ const messages = {
     "timeoutHint": "Время вышло",
     "dailyBadge": "День",
     "practiceBadge": "Практика",
-    "soundToggle": "Звук"
+    "soundToggle": "Звук",
+    "copiedHole": "Ссылка на лунку скопирована (забейте для призрака)",
+    "copiedDaily": "Счёт дневных 3 лунок скопирован",
+    "shareDailyReport": "Поделиться счётом",
+    "finishHoleFirst": "Сначала пройдите эту лунку",
+    "cancelAimHint": "Отпустите в круге для отмены",
+    "undo": "Отменить",
+    "resetDone": "Лунка сброшена",
+    "dailyResetDone": "Начата новая дневная серия",
+    "shortcutsHint": "Клавиши: R повтор · N далее · M звук · Esc отмена"
   },
   "tr": {
     "name": "Türkçe",
@@ -1547,7 +1691,16 @@ const messages = {
     "timeoutHint": "Süre doldu",
     "dailyBadge": "Günlük",
     "practiceBadge": "Alıştırma",
-    "soundToggle": "Ses"
+    "soundToggle": "Ses",
+    "copiedHole": "Delik bağlantısı kopyalandı (hayalet için deliğe sokun)",
+    "copiedDaily": "Günlük 3 delik skoru kopyalandı",
+    "shareDailyReport": "Günlüğü paylaş",
+    "finishHoleFirst": "İlerlemeden önce bu deliği tamamlayın",
+    "cancelAimHint": "İptal için halka içinde bırakın",
+    "undo": "Geri al",
+    "resetDone": "Delik sıfırlandı",
+    "dailyResetDone": "Yeni günlük tur başlatıldı",
+    "shortcutsHint": "Tuşlar: R tekrar · N sonraki · M sessiz · Esc iptal"
   },
   "ar": {
     "name": "العربية",
@@ -1614,7 +1767,16 @@ const messages = {
     "timeoutHint": "انتهى الوقت",
     "dailyBadge": "يومي",
     "practiceBadge": "تدريب",
-    "soundToggle": "الصوت"
+    "soundToggle": "الصوت",
+    "copiedHole": "تم نسخ رابط الحفرة (أكملها لمشاركة الشبح)",
+    "copiedDaily": "تم نسخ نتيجة الحفر الثلاث اليومية",
+    "shareDailyReport": "مشاركة النتيجة اليومية",
+    "finishHoleFirst": "أكمل هذه الحفرة قبل الانتقال",
+    "cancelAimHint": "أفلت داخل الدائرة للإلغاء",
+    "undo": "تراجع",
+    "resetDone": "تمت إعادة ضبط الحفرة",
+    "dailyResetDone": "بدأت جولة يومية جديدة",
+    "shortcutsHint": "مفاتيح: R إعادة · N التالي · M كتم · Esc إلغاء"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1681,7 +1843,16 @@ const messages = {
     "timeoutHint": "समय समाप्त",
     "dailyBadge": "दैनिक",
     "practiceBadge": "अभ्यास",
-    "soundToggle": "ध्वनि"
+    "soundToggle": "ध्वनि",
+    "copiedHole": "होल लिंक कॉपी हुआ (घोस्ट के लिए होल पूरा करें)",
+    "copiedDaily": "दैनिक 3 होल स्कोरकार्ड कॉपी हुआ",
+    "shareDailyReport": "दैनिक स्कोर साझा करें",
+    "finishHoleFirst": "आगे बढ़ने से पहले यह होल पूरा करें",
+    "cancelAimHint": "रद्द करने के लिए घेरे में छोड़ें",
+    "undo": "पूर्ववत करें",
+    "resetDone": "होल रीसेट किया गया",
+    "dailyResetDone": "नया दैनिक 3-होल दौर शुरू हुआ",
+    "shortcutsHint": "कुंजियाँ: R पुनः प्रयास · N अगला · M म्यूट · Esc रद्द"
   },
   "bn": {
     "name": "বাংলা",
@@ -1748,7 +1919,16 @@ const messages = {
     "timeoutHint": "সময় শেষ",
     "dailyBadge": "দৈনিক",
     "practiceBadge": "অনুশীলন",
-    "soundToggle": "শব্দ"
+    "soundToggle": "শব্দ",
+    "copiedHole": "হোল লিংক কপি হয়েছে (ঘোস্টসহ শেয়ার করতে শেষ করুন)",
+    "copiedDaily": "দৈনিক ৩ হোলের স্কোরকার্ড কপি হয়েছে",
+    "shareDailyReport": "দৈনিক স্কোর শেয়ার করুন",
+    "finishHoleFirst": "পরের হোলে যেতে আগে এটি সম্পূর্ণ করুন",
+    "cancelAimHint": "বাতিল করতে বৃত্তের ভেতর ছাড়ুন",
+    "undo": "পূর্বাবস্থায় ফিরুন",
+    "resetDone": "হোল রিসেট হয়েছে",
+    "dailyResetDone": "নতুন দৈনিক ৩-হোল রাউন্ড শুরু হয়েছে",
+    "shortcutsHint": "কী: R পুনরায় · N পরবর্তী · M মিউট · Esc বাতিল"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1815,7 +1995,16 @@ const messages = {
     "timeoutHint": "Waktu habis",
     "dailyBadge": "Harian",
     "practiceBadge": "Latihan",
-    "soundToggle": "Suara"
+    "soundToggle": "Suara",
+    "copiedHole": "Tautan hole disalin (masukkan bola untuk hantu)",
+    "copiedDaily": "Kartu skor 3 hole harian disalin",
+    "shareDailyReport": "Bagikan skor harian",
+    "finishHoleFirst": "Selesaikan hole ini sebelum lanjut",
+    "cancelAimHint": "Lepas di dalam lingkaran untuk batal",
+    "undo": "Urungkan",
+    "resetDone": "Hole direset",
+    "dailyResetDone": "Ronde harian baru dimulai",
+    "shortcutsHint": "Tombol: R ulang · N lanjut · M bisu · Esc batal"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1882,7 +2071,16 @@ const messages = {
     "timeoutHint": "Hết giờ",
     "dailyBadge": "Ngày",
     "practiceBadge": "Luyện",
-    "soundToggle": "Âm thanh"
+    "soundToggle": "Âm thanh",
+    "copiedHole": "Đã chép liên kết hố (vào hố để kèm bóng ma)",
+    "copiedDaily": "Đã chép bảng điểm 3 hố hằng ngày",
+    "shareDailyReport": "Chia sẻ kết quả ngày",
+    "finishHoleFirst": "Hãy hoàn thành hố này trước khi đi tiếp",
+    "cancelAimHint": "Thả trong vòng tròn để hủy",
+    "undo": "Hoàn tác",
+    "resetDone": "Đã đặt lại hố",
+    "dailyResetDone": "Đã bắt đầu lượt 3 hố mới",
+    "shortcutsHint": "Phím: R thử lại · N tiếp · M tắt tiếng · Esc hủy"
   },
   "th": {
     "name": "ไทย",
@@ -1949,7 +2147,16 @@ const messages = {
     "timeoutHint": "หมดเวลา",
     "dailyBadge": "รายวัน",
     "practiceBadge": "ฝึกซ้อม",
-    "soundToggle": "เสียง"
+    "soundToggle": "เสียง",
+    "copiedHole": "คัดลอกลิงก์หลุมแล้ว (ลงหลุมเพื่อแนบเงา)",
+    "copiedDaily": "คัดลอกผลคะแนน 3 หลุมรายวันแล้ว",
+    "shareDailyReport": "แชร์ผลรายวัน",
+    "finishHoleFirst": "เล่นหลุมนี้ให้จบก่อนไปหลุมถัดไป",
+    "cancelAimHint": "ปล่อยในวงกลมเพื่อยกเลิก",
+    "undo": "เลิกทำ",
+    "resetDone": "รีเซ็ตหลุมแล้ว",
+    "dailyResetDone": "เริ่มรอบรายวัน 3 หลุมใหม่แล้ว",
+    "shortcutsHint": "ปุ่มลัด: R เริ่มใหม่ · N ถัดไป · M ปิดเสียง · Esc ยกเลิก"
   }
 };
 
@@ -2497,6 +2704,47 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     };
   }
 
+  function encodeHoleSeed(data) {
+    if (!data) return '';
+    const mode = data.isDaily ? 'd' : 'p';
+    if (data.isDaily) {
+      const dateStr = String(data.dateKey || getDailyDateKey());
+      if (!/^\d{8}$/.test(dateStr)) return '';
+      const hole = Math.max(0, Math.min(2, Math.floor(data.holeIndex || 0)));
+      return 's=1.d.' + dateStr + '.' + hole;
+    }
+    const seed = (Number(data.seed) >>> 0);
+    if (!seed) return '';
+    return 's=1.p.' + seed.toString(36);
+  }
+
+  function decodeHoleSeed(hash) {
+    if (typeof hash !== 'string') return null;
+    const raw = hash.startsWith('#') ? hash.slice(1) : hash;
+    const dailyMatch = raw.match(/(?:^|&)s=1\.d\.(\d{8})\.([0-2])(?:&|$)/i);
+    if (dailyMatch) {
+      const dateKey = dailyMatch[1];
+      return {
+        isDaily: true,
+        dateKey,
+        seed: hashSeed('orbit-golf-daily:' + dateKey),
+        holeIndex: Number(dailyMatch[2])
+      };
+    }
+    const pracMatch = raw.match(/(?:^|&)s=1\.p\.([a-z0-9]{1,12})(?:&|$)/i);
+    if (pracMatch) {
+      const seed = parseInt(pracMatch[1].toLowerCase(), 36) >>> 0;
+      if (!seed) return null;
+      return {
+        isDaily: false,
+        dateKey: null,
+        seed,
+        holeIndex: 0
+      };
+    }
+    return null;
+  }
+
   const api = {
     WORLD,
     mulberry32,
@@ -2515,7 +2763,9 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
     generateDailyCourse,
     generatePracticeHole,
     encodeChallenge,
-    decodeChallenge
+    decodeChallenge,
+    encodeHoleSeed,
+    decodeHoleSeed
   };
 
   if (typeof module !== 'undefined' && module.exports) {
@@ -2928,33 +3178,85 @@ let count = 0;
   }
   buildStars(20261225);
 
-  function loadDailyRecord() {
+  function sanitizeShot(s) {
+    if (!s || typeof s !== 'object') return null;
+    if (!Number.isFinite(s.angle) || !Number.isFinite(s.speed)) return null;
+    const st = Number.isInteger(s.strokes) && s.strokes >= 1 ? s.strokes : 1;
+    return { angle: s.angle, speed: s.speed, strokes: st };
+  }
+
+  function loadDailyRecord(targetDateKey) {
+    const key = targetDateKey || dateKey;
     try {
       const raw = safeGet(DAILY_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.dateKey === dateKey && Array.isArray(parsed.strokes) && parsed.strokes.length === 3) {
-        return parsed;
+      if (parsed && parsed.dateKey === key && Array.isArray(parsed.strokes) && parsed.strokes.length === 3) {
+        const cleanStrokes = parsed.strokes.map(v => (Number.isInteger(v) && v >= 1 ? v : null));
+        const cleanShots = Array.isArray(parsed.bestShots) && parsed.bestShots.length === 3
+          ? parsed.bestShots.map(sanitizeShot)
+          : [null, null, null];
+        const bestTotal = Number.isInteger(parsed.bestTotal) && parsed.bestTotal >= 3 ? parsed.bestTotal : null;
+        return { dateKey: key, strokes: cleanStrokes, bestShots: cleanShots, bestTotal };
       }
     } catch {}
     return null;
   }
 
-  function saveDailyRecord(total) {
-    const prev = loadDailyRecord();
-    const bestTotal = prev && Number.isInteger(prev.bestTotal) ? Math.min(prev.bestTotal, total) : total;
+  function saveDailyProgress(completedTotal) {
+    const prev = loadDailyRecord(dateKey);
+    let bestTotal = prev ? prev.bestTotal : null;
+    if (Number.isInteger(completedTotal) && completedTotal >= 3) {
+      bestTotal = bestTotal === null ? completedTotal : Math.min(bestTotal, completedTotal);
+    }
     safeSet(DAILY_KEY, JSON.stringify({
       dateKey,
       strokes: dailyStrokes.slice(),
+      bestShots: dailyBestShots.map(sanitizeShot),
       bestTotal
     }));
   }
 
-  function showToast(text) {
-    toastEl.textContent = text;
-    toastEl.hidden = false;
+  function hideToast() {
     clearTimeout(showToast._timer);
-    showToast._timer = setTimeout(() => { toastEl.hidden = true; }, 1900);
+    toastEl.classList.remove('is-open', 'has-action');
+    try {
+      if (toastEl.matches(':popover-open')) toastEl.hidePopover();
+    } catch {}
+  }
+
+  function showToast(text, opts) {
+    const options = opts || {};
+    toastEl.replaceChildren();
+    const msg = document.createElement('span');
+    msg.className = 'toast-msg';
+    msg.textContent = text;
+    toastEl.appendChild(msg);
+
+    if (options.actionLabel && typeof options.onAction === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast-undo';
+      btn.textContent = options.actionLabel;
+      btn.onclick = () => {
+        hideToast();
+        options.onAction();
+      };
+      toastEl.appendChild(btn);
+      toastEl.classList.add('has-action');
+    } else {
+      toastEl.classList.remove('has-action');
+    }
+
+    try {
+      if (toastEl.matches(':popover-open')) toastEl.hidePopover();
+      toastEl.showPopover();
+    } catch {
+      toastEl.classList.add('is-open');
+    }
+    clearTimeout(showToast._timer);
+    const ms = options.duration || (options.onAction ? 4500 : 1900);
+    showToast._timer = setTimeout(hideToast, ms);
   }
 
   function updateMuteUI() {
@@ -3000,12 +3302,25 @@ let count = 0;
   function updateHUD() {
     el('modeDaily').setAttribute('aria-pressed', mode === 'daily' ? 'true' : 'false');
     el('modePractice').setAttribute('aria-pressed', mode === 'practice' ? 'true' : 'false');
-    el('holeProgress').textContent = mode === 'daily'
-      ? (dailyIndex + 1) + '/3'
-      : '#' + practiceNumber;
+
+    const progressEl = el('holeProgress');
+    progressEl.replaceChildren();
+    const lbl = document.createElement('span');
+    lbl.className = 'stat-label';
+    lbl.textContent = t('holeLabel');
+    const num = document.createTextNode(mode === 'daily' ? (' ' + (dailyIndex + 1) + '/3') : (' #' + practiceNumber));
+    progressEl.append(lbl, num);
+
     el('strokesNum').textContent = String(strokes);
     el('parNum').textContent = String(currentLevel.par);
-    if (phase === 'flying') {
+
+    const nextBlocked = mode === 'daily' && !Number.isInteger(dailyStrokes[dailyIndex]);
+    el('nextHole').setAttribute('aria-disabled', nextBlocked ? 'true' : 'false');
+
+    if (phase === 'aiming' && aimSpeed < W.MIN_SPEED) {
+      arenaHint.textContent = t('cancelAimHint');
+      arenaHint.classList.remove('is-hidden');
+    } else if (phase === 'flying') {
       arenaHint.textContent = t('recallHint');
       arenaHint.classList.remove('is-hidden');
     } else if (!hasAimedOnce && !holeCleared && !dailyCompleted) {
@@ -3025,6 +3340,12 @@ let count = 0;
     el('ghostLabel').textContent = t('ghostChallenge') + ' · ' + ghostData.strokes + ' ' + t('shotUnit');
   }
 
+  function clearChallengeHash() {
+    if (location.protocol !== 'file:' && /(?:^|[#&])[gs]=1\./i.test(location.hash)) {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+    }
+  }
+
   function resetBallToTee(clearPrevTrail) {
     audio.stopAim();
     audio.stopProximity();
@@ -3042,7 +3363,10 @@ let count = 0;
     activeTrail = [];
     accumulator = 0;
     if (clearPrevTrail) prevTrail = null;
-    if (phase !== 'sunk') phase = 'idle';
+    if (phase !== 'sunk') {
+      phase = 'idle';
+      if (ghostData && ghostSim) ghostLooping = true;
+    }
     aimPointerId = null;
     aimPreview = [];
     aimSpeed = 0;
@@ -3052,6 +3376,7 @@ let count = 0;
 
   function startHole(level, opts) {
     const keepGhost = Boolean(opts && opts.keepGhost);
+    const keepHash = Boolean(opts && opts.keepHash);
     currentLevel = level;
     strokes = 0;
     holeCleared = false;
@@ -3069,6 +3394,7 @@ let count = 0;
       ghostData = null;
       ghostSim = null;
       ghostLooping = false;
+      if (!keepHash) clearChallengeHash();
       updateGhostBanner();
     } else if (ghostData) {
       prepareGhostReplay();
@@ -3091,17 +3417,43 @@ let count = 0;
     ghostLooping = true;
   }
 
-  function switchMode(nextMode) {
-    if (mode === nextMode && !ghostData) return;
-    mode = nextMode;
-    if (mode === 'daily') {
-      dateKey = P.getDailyDateKey();
-      dailyLevels = P.generateDailyCourse(dateKey);
-      dailyIndex = 0;
+  function restoreDailyState() {
+    mode = 'daily';
+    dateKey = P.getDailyDateKey();
+    dailyLevels = P.generateDailyCourse(dateKey);
+    const rec = loadDailyRecord(dateKey);
+    if (rec) {
+      dailyStrokes = rec.strokes.slice();
+      dailyBestShots = rec.bestShots.slice();
+    } else {
       dailyStrokes = [null, null, null];
       dailyBestShots = [null, null, null];
-      startHole(dailyLevels[0], { keepGhost: false });
+    }
+
+    const firstOpen = dailyStrokes.findIndex(v => !Number.isInteger(v));
+    if (firstOpen === -1) {
+      dailyIndex = 2;
+      startHole(dailyLevels[2], { keepGhost: false });
+      strokes = dailyStrokes[2];
+      winningShot = dailyBestShots[2];
+      holeCleared = true;
+      dailyCompleted = true;
+      phase = 'sunk';
+      syncCount();
+      renderResultCard();
+      updateHUD();
     } else {
+      dailyIndex = firstOpen;
+      startHole(dailyLevels[dailyIndex], { keepGhost: false });
+    }
+  }
+
+  function switchMode(nextMode) {
+    if (mode === nextMode && !ghostData) return;
+    if (nextMode === 'daily') {
+      restoreDailyState();
+    } else {
+      mode = 'practice';
       practiceLevel = P.generatePracticeHole(practiceSeed);
       startHole(practiceLevel, { keepGhost: false });
     }
@@ -3109,20 +3461,83 @@ let count = 0;
 
   function retryHole() {
     const keepGhost = Boolean(ghostData && isGhostForCurrentHole());
+    const shouldOfferUndo = strokes > 0 && !holeCleared && !dailyCompleted;
+    const snapshot = shouldOfferUndo
+      ? {
+          levelId: currentLevel.id,
+          strokes,
+          lastShot: lastShot ? { ...lastShot } : null,
+          prevTrail: prevTrail ? prevTrail.slice() : null
+        }
+      : null;
+
     startHole(currentLevel, { keepGhost });
+
+    if (snapshot) {
+      showToast(t('resetDone'), {
+        actionLabel: t('undo'),
+        onAction: () => {
+          if (currentLevel.id !== snapshot.levelId || holeCleared) return;
+          strokes = snapshot.strokes;
+          lastShot = snapshot.lastShot;
+          prevTrail = snapshot.prevTrail;
+          syncCount();
+          updateHUD();
+        }
+      });
+    }
   }
 
   function nextHole() {
     if (mode === 'daily') {
+      if (!Number.isInteger(dailyStrokes[dailyIndex])) {
+        showToast(t('finishHoleFirst'));
+        return;
+      }
       if (dailyIndex < 2) {
         dailyIndex += 1;
         startHole(dailyLevels[dailyIndex], { keepGhost: false });
       } else {
-        // Cycle back to hole 1 of today's daily course
+        // Starting a fresh daily run: keep bestTotal and offer Undo (R099)
+        const prevSnapshot = {
+          dailyIndex,
+          dailyStrokes: dailyStrokes.slice(),
+          dailyBestShots: dailyBestShots.slice(),
+          dailyCompleted,
+          holeCleared,
+          strokes,
+          winningShot: winningShot ? { ...winningShot } : null
+        };
         dailyIndex = 0;
         dailyStrokes = [null, null, null];
         dailyBestShots = [null, null, null];
+        saveDailyProgress(null);
         startHole(dailyLevels[0], { keepGhost: false });
+        showToast(t('dailyResetDone'), {
+          actionLabel: t('undo'),
+          onAction: () => {
+            if (mode !== 'daily') return;
+            dailyIndex = prevSnapshot.dailyIndex;
+            dailyStrokes = prevSnapshot.dailyStrokes.slice();
+            dailyBestShots = prevSnapshot.dailyBestShots.slice();
+            saveDailyProgress(
+              dailyStrokes.every(Number.isInteger)
+                ? dailyStrokes.reduce((a, b) => a + b, 0)
+                : null
+            );
+            startHole(dailyLevels[dailyIndex], { keepGhost: false });
+            strokes = prevSnapshot.strokes;
+            winningShot = prevSnapshot.winningShot;
+            holeCleared = prevSnapshot.holeCleared;
+            dailyCompleted = prevSnapshot.dailyCompleted;
+            if (holeCleared) {
+              phase = 'sunk';
+              renderResultCard();
+            }
+            syncCount();
+            updateHUD();
+          }
+        });
       }
     } else {
       practiceSeed = ((Math.imul(practiceSeed, 1664525) + 1013904223) >>> 0) || 1;
@@ -3141,43 +3556,82 @@ let count = 0;
     return mode === 'practice' && ghostData.seed === practiceSeed;
   }
 
-  function buildShareHash() {
-    const shot = winningShot || lastShot || currentLevel.verifiedShot;
-    if (!shot) return '';
+  function buildGhostHash(shot, opts) {
+    if (!shot || !Number.isFinite(shot.angle) || !Number.isFinite(shot.speed)) return '';
+    const isDaily = opts && typeof opts.isDaily === 'boolean' ? opts.isDaily : mode === 'daily';
+    const holeIdx = opts && Number.isInteger(opts.holeIndex) ? opts.holeIndex : (isDaily ? dailyIndex : 0);
     return P.encodeChallenge({
-      isDaily: mode === 'daily',
-      dateKey: mode === 'daily' ? dateKey : null,
-      seed: mode === 'practice' ? practiceSeed : 0,
-      holeIndex: mode === 'daily' ? dailyIndex : 0,
-      strokes: winningShot ? winningShot.strokes : Math.max(1, strokes || 1),
+      isDaily,
+      dateKey: isDaily ? dateKey : null,
+      seed: isDaily ? 0 : practiceSeed,
+      holeIndex: holeIdx,
+      strokes: Math.max(1, shot.strokes || 1),
       angle: shot.angle,
       speed: shot.speed
     });
   }
 
-  async function copyShareLink() {
-    audio.unlock();
-    const encoded = buildShareHash();
-    if (!encoded) return;
-    let shareUrl = '';
+  function buildHoleSeedHash(opts) {
+    const isDaily = opts && typeof opts.isDaily === 'boolean' ? opts.isDaily : mode === 'daily';
+    const holeIdx = opts && Number.isInteger(opts.holeIndex) ? opts.holeIndex : (isDaily ? dailyIndex : 0);
+    return P.encodeHoleSeed({
+      isDaily,
+      dateKey: isDaily ? dateKey : null,
+      seed: isDaily ? 0 : practiceSeed,
+      holeIndex: holeIdx
+    });
+  }
+
+  function pickBestDailyShotIndex() {
+    let bestIdx = -1;
+    let bestStrokes = Infinity;
+    for (let i = 0; i < 3; i++) {
+      const s = dailyBestShots[i];
+      if (s && Number.isFinite(s.angle) && Number.isFinite(s.speed)) {
+        const st = Number.isInteger(s.strokes) ? s.strokes : (dailyStrokes[i] || 99);
+        if (st < bestStrokes) {
+          bestStrokes = st;
+          bestIdx = i;
+        }
+      }
+    }
+    return bestIdx;
+  }
+
+  function formatShareUrl(encodedHash) {
     if (location.protocol !== 'file:') {
       const base = location.origin + location.pathname;
-      shareUrl = base + '#' + encoded;
-      try { history.replaceState(null, '', '#' + encoded); } catch {}
-    } else {
-      shareUrl = '#' + encoded;
+      return encodedHash ? (base + '#' + encodedHash) : base;
     }
+    return encodedHash ? ('#' + encodedHash) : '';
+  }
+
+  function buildDailyReportText(shareUrl) {
+    const total = dailyStrokes.reduce((acc, v) => acc + (v || 0), 0);
+    const totalPar = dailyLevels.reduce((acc, l) => acc + l.par, 0);
+    const diff = total - totalPar;
+    const diffLabel = diff === 0 ? 'E' : (diff > 0 ? '+' + diff : String(diff));
+    const holesLine = dailyStrokes
+      .map((st, i) => 'H' + (i + 1) + ' ' + (st ?? '-') + (st === 1 ? '★' : ''))
+      .join(' · ');
+    const lines = [
+      'Orbit Golf · ' + P.formatDailyDate(dateKey),
+      holesLine + ' — ' + total + ' (' + diffLabel + ')'
+    ];
+    if (shareUrl) lines.push(shareUrl);
+    return lines.join('\n');
+  }
+
+  async function writeClipboard(text) {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(shareUrl);
-        showToast(t('copied'));
-        return;
+        await navigator.clipboard.writeText(text);
+        return true;
       }
     } catch {}
-    // Fallback copy method for browsers without clipboard permission
     try {
       const area = document.createElement('textarea');
-      area.value = shareUrl;
+      area.value = text;
       area.setAttribute('readonly', '');
       area.style.position = 'fixed';
       area.style.opacity = '0';
@@ -3185,33 +3639,96 @@ let count = 0;
       area.select();
       const ok = document.execCommand('copy');
       area.remove();
-      showToast(ok ? t('copied') : t('copyFailed'));
+      return Boolean(ok);
     } catch {
-      showToast(t('copyFailed'));
+      return false;
     }
+  }
+
+  async function copyShareLink(preferDailyReport) {
+    audio.unlock();
+    let payload = '';
+    let toastKey = 'copied';
+    let encodedHash = '';
+
+    if (preferDailyReport && mode === 'daily' && dailyCompleted) {
+      const bestIdx = pickBestDailyShotIndex();
+      encodedHash = bestIdx >= 0
+        ? buildGhostHash(dailyBestShots[bestIdx], { isDaily: true, holeIndex: bestIdx })
+        : buildHoleSeedHash({ isDaily: true, holeIndex: 0 });
+      const url = formatShareUrl(encodedHash);
+      payload = buildDailyReportText(url);
+      toastKey = 'copiedDaily';
+    } else if (winningShot) {
+      // Only attach #g=... ghost trajectory after actually sinking the hole (never leak verifiedShot or crashed shots).
+      encodedHash = buildGhostHash(winningShot);
+      payload = formatShareUrl(encodedHash);
+      toastKey = 'copied';
+    } else {
+      // Before sinking: share pure hole seed (#s=...) with zero spoilers.
+      encodedHash = buildHoleSeedHash();
+      payload = formatShareUrl(encodedHash);
+      toastKey = 'copiedHole';
+    }
+
+    if (!payload) return;
+    if (location.protocol !== 'file:' && encodedHash) {
+      try { history.replaceState(null, '', '#' + encodedHash); } catch {}
+    }
+    const ok = await writeClipboard(payload);
+    showToast(ok ? t(toastKey) : t('copyFailed'));
   }
 
   function applyHashChallenge() {
     const decoded = P.decodeChallenge(location.hash);
-    if (!decoded) return false;
-    ghostData = decoded;
-    if (decoded.isDaily) {
-      mode = 'daily';
-      dateKey = decoded.dateKey;
-      dailyLevels = P.generateDailyCourse(dateKey);
-      dailyIndex = decoded.holeIndex;
-      dailyStrokes = [null, null, null];
-      dailyBestShots = [null, null, null];
-      startHole(dailyLevels[dailyIndex], { keepGhost: true });
-    } else {
-      mode = 'practice';
-      practiceSeed = decoded.seed;
-      practiceNumber = 1;
-      practiceLevel = P.generatePracticeHole(practiceSeed);
-      startHole(practiceLevel, { keepGhost: true });
+    if (decoded) {
+      ghostData = decoded;
+      if (decoded.isDaily) {
+        mode = 'daily';
+        dateKey = decoded.dateKey;
+        dailyLevels = P.generateDailyCourse(dateKey);
+        const rec = loadDailyRecord(dateKey);
+        dailyStrokes = rec ? rec.strokes.slice() : [null, null, null];
+        dailyBestShots = rec ? rec.bestShots.slice() : [null, null, null];
+        dailyIndex = decoded.holeIndex;
+        startHole(dailyLevels[dailyIndex], { keepGhost: true, keepHash: true });
+      } else {
+        mode = 'practice';
+        practiceSeed = decoded.seed;
+        practiceNumber = 1;
+        practiceLevel = P.generatePracticeHole(practiceSeed);
+        startHole(practiceLevel, { keepGhost: true, keepHash: true });
+      }
+      updateGhostBanner();
+      return true;
     }
-    updateGhostBanner();
-    return true;
+
+    const seedOnly = P.decodeHoleSeed(location.hash);
+    if (seedOnly) {
+      ghostData = null;
+      ghostSim = null;
+      ghostLooping = false;
+      if (seedOnly.isDaily) {
+        mode = 'daily';
+        dateKey = seedOnly.dateKey;
+        dailyLevels = P.generateDailyCourse(dateKey);
+        const rec = loadDailyRecord(dateKey);
+        dailyStrokes = rec ? rec.strokes.slice() : [null, null, null];
+        dailyBestShots = rec ? rec.bestShots.slice() : [null, null, null];
+        dailyIndex = seedOnly.holeIndex;
+        startHole(dailyLevels[dailyIndex], { keepGhost: false, keepHash: true });
+      } else {
+        mode = 'practice';
+        practiceSeed = seedOnly.seed;
+        practiceNumber = 1;
+        practiceLevel = P.generatePracticeHole(practiceSeed);
+        startHole(practiceLevel, { keepGhost: false, keepHash: true });
+      }
+      updateGhostBanner();
+      return true;
+    }
+
+    return false;
   }
 
   function spawnBurst(x, y, color, countNum, speedBase) {
@@ -3235,17 +3752,19 @@ let count = 0;
     const ghostNote = el('resultGhost');
     const scorecard = el('scorecard');
     const nextBtn = el('resultNext');
+    const shareBtn = el('resultShare');
 
     if (dailyCompleted) {
       const total = dailyStrokes.reduce((acc, v) => acc + (v || 0), 0);
       const totalPar = dailyLevels.reduce((acc, l) => acc + l.par, 0);
-      const rec = loadDailyRecord();
+      const rec = loadDailyRecord(dateKey);
       el('resultKicker').textContent = P.formatDailyDate(dateKey);
       el('resultTitle').textContent = t('dailyDoneTitle');
       const diff = total - totalPar;
       const diffLabel = diff === 0 ? 'E' : (diff > 0 ? '+' + diff : String(diff));
+      const bestVal = rec && Number.isInteger(rec.bestTotal) ? rec.bestTotal : total;
       el('resultSub').textContent = t('totalStrokes') + ' ' + total + ' (' + diffLabel + ') · ' +
-        t('bestDaily') + ' ' + (rec ? rec.bestTotal : total);
+        t('bestDaily') + ' ' + bestVal;
       ghostNote.hidden = true;
       scorecard.hidden = false;
       scorecard.replaceChildren();
@@ -3259,6 +3778,7 @@ let count = 0;
         cell.append(label, val);
         scorecard.appendChild(cell);
       });
+      shareBtn.textContent = t('shareDailyReport');
       nextBtn.textContent = t('playPractice');
     } else {
       const isAce = strokes === 1;
@@ -3281,6 +3801,7 @@ let count = 0;
       } else {
         ghostNote.hidden = true;
       }
+      shareBtn.textContent = t('shareDaily');
       nextBtn.textContent = t('nextHole');
     }
     resultCard.hidden = false;
@@ -3301,7 +3822,9 @@ let count = 0;
       dailyBestShots[dailyIndex] = winningShot;
       if (dailyStrokes.every(v => Number.isInteger(v))) {
         dailyCompleted = true;
-        saveDailyRecord(dailyStrokes.reduce((a, b) => a + b, 0));
+        saveDailyProgress(dailyStrokes.reduce((a, b) => a + b, 0));
+      } else {
+        saveDailyProgress(null);
       }
     }
     syncCount();
@@ -3407,6 +3930,7 @@ let count = 0;
     aimPower01 = 0;
     aimPreview = [];
     phase = 'aiming';
+    updateHUD();
   });
 
   canvas.addEventListener('pointermove', e => {
@@ -3415,11 +3939,13 @@ let count = 0;
     const dx = aimStartX - p.x;
     const dy = aimStartY - p.y;
     const dist = Math.hypot(dx, dy);
+    const wasCancel = aimSpeed < W.MIN_SPEED;
     if (dist < W.MIN_DRAG) {
       aimSpeed = 0;
       aimPower01 = 0;
       aimPreview = [];
       audio.updateAim(0);
+      if (!wasCancel) updateHUD();
       return;
     }
     aimAngle = Math.atan2(dy, dx);
@@ -3427,6 +3953,7 @@ let count = 0;
     aimPower01 = (aimSpeed - W.MIN_SPEED) / (W.MAX_SPEED - W.MIN_SPEED);
     aimPreview = P.predictAimPoints(currentLevel, aimAngle, aimSpeed).points;
     audio.updateAim(aimPower01);
+    if (wasCancel) updateHUD();
   });
 
   function cancelAim() {
@@ -3437,6 +3964,7 @@ let count = 0;
     aimPower01 = 0;
     aimPreview = [];
     phase = 'idle';
+    updateHUD();
   }
 
   canvas.addEventListener('pointerup', e => {
@@ -3479,8 +4007,8 @@ let count = 0;
   el('modePractice').onclick = () => { audio.unlock(); switchMode('practice'); };
   el('resetHole').onclick = () => { audio.unlock(); retryHole(); };
   el('nextHole').onclick = () => { audio.unlock(); nextHole(); };
-  el('share').onclick = () => copyShareLink();
-  el('resultShare').onclick = () => copyShareLink();
+  el('share').onclick = () => copyShareLink(dailyCompleted);
+  el('resultShare').onclick = () => copyShareLink(dailyCompleted);
   el('resultReplay').onclick = () => { audio.unlock(); retryHole(); };
   el('resultNext').onclick = () => {
     audio.unlock();
@@ -3757,7 +4285,26 @@ let count = 0;
   }
 
   function drawAim() {
-    if (phase !== 'aiming' || aimSpeed < W.MIN_SPEED) return;
+    if (phase !== 'aiming') return;
+
+    // Visual cancel-origin ring at finger touch start (MIN_DRAG radius)
+    const inCancelZone = aimSpeed < W.MIN_SPEED;
+    ctx.save();
+    ctx.strokeStyle = inCancelZone ? 'rgba(235, 231, 222, 0.36)' : 'rgba(235, 231, 222, 0.16)';
+    ctx.lineWidth = inCancelZone ? 1.3 : 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.arc(aimStartX, aimStartY, W.MIN_DRAG, 0, Math.PI * 2);
+    ctx.stroke();
+    if (inCancelZone) {
+      ctx.fillStyle = 'rgba(235, 231, 222, 0.34)';
+      ctx.beginPath();
+      ctx.arc(aimStartX, aimStartY, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    if (inCancelZone) return;
     const tee = currentLevel.tee;
     const dragDist = P.dragFromSpeed(aimSpeed);
     const pullX = tee.x - Math.cos(aimAngle) * dragDist * 0.65;
@@ -3933,7 +4480,7 @@ let count = 0;
   // Boot
   translate();
   if (!applyHashChallenge()) {
-    startHole(dailyLevels[0], { keepGhost: false });
+    restoreDailyState();
   }
   resizeCanvas();
   requestAnimationFrame(tick);

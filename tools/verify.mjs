@@ -343,3 +343,32 @@ test('interactive controls with ids in index.html are wired in scripts', () => {
     assert.ok(wired, `Orphan <${tag} id="${id}"> in index.html is never referenced by any script`);
   }
 });
+
+test('share logic never leaks verifiedShot and pure hole seed round-trips safely', () => {
+  const appCode = read('app.js');
+  assert.doesNotMatch(appCode, /\.verifiedShot\b/, 'app.js must never leak level.verifiedShot in share links');
+  assert.match(read('index.html'), /id="toast"[^>]*popover="manual"/, '#toast must use popover="manual" (R098)');
+
+  const P = createRequire(import.meta.url)('../physics.js');
+  const dHash = P.encodeHoleSeed({ isDaily: true, dateKey: '20261226', holeIndex: 1 });
+  assert.equal(dHash, 's=1.d.20261226.1');
+  assert.deepEqual(P.decodeHoleSeed('#' + dHash), {
+    isDaily: true,
+    dateKey: '20261226',
+    seed: P.hashSeed('orbit-golf-daily:20261226'),
+    holeIndex: 1
+  });
+
+  const pHash = P.encodeHoleSeed({ isDaily: false, seed: 104729 });
+  assert.equal(pHash, 's=1.p.' + (104729).toString(36));
+  assert.deepEqual(P.decodeHoleSeed('#' + pHash), {
+    isDaily: false,
+    dateKey: null,
+    seed: 104729,
+    holeIndex: 0
+  });
+
+  assert.equal(P.decodeHoleSeed('#s=1.d.20261226.9'), null);
+  assert.equal(P.decodeHoleSeed('#s=1.p.0'), null);
+  assert.equal(P.decodeChallenge('#' + dHash), null);
+});

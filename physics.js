@@ -523,6 +523,47 @@
     };
   }
 
+  function encodeHoleSeed(data) {
+    if (!data) return '';
+    const mode = data.isDaily ? 'd' : 'p';
+    if (data.isDaily) {
+      const dateStr = String(data.dateKey || getDailyDateKey());
+      if (!/^\d{8}$/.test(dateStr)) return '';
+      const hole = Math.max(0, Math.min(2, Math.floor(data.holeIndex || 0)));
+      return 's=1.d.' + dateStr + '.' + hole;
+    }
+    const seed = (Number(data.seed) >>> 0);
+    if (!seed) return '';
+    return 's=1.p.' + seed.toString(36);
+  }
+
+  function decodeHoleSeed(hash) {
+    if (typeof hash !== 'string') return null;
+    const raw = hash.startsWith('#') ? hash.slice(1) : hash;
+    const dailyMatch = raw.match(/(?:^|&)s=1\.d\.(\d{8})\.([0-2])(?:&|$)/i);
+    if (dailyMatch) {
+      const dateKey = dailyMatch[1];
+      return {
+        isDaily: true,
+        dateKey,
+        seed: hashSeed('orbit-golf-daily:' + dateKey),
+        holeIndex: Number(dailyMatch[2])
+      };
+    }
+    const pracMatch = raw.match(/(?:^|&)s=1\.p\.([a-z0-9]{1,12})(?:&|$)/i);
+    if (pracMatch) {
+      const seed = parseInt(pracMatch[1].toLowerCase(), 36) >>> 0;
+      if (!seed) return null;
+      return {
+        isDaily: false,
+        dateKey: null,
+        seed,
+        holeIndex: 0
+      };
+    }
+    return null;
+  }
+
   const api = {
     WORLD,
     mulberry32,
@@ -541,7 +582,9 @@
     generateDailyCourse,
     generatePracticeHole,
     encodeChallenge,
-    decodeChallenge
+    decodeChallenge,
+    encodeHoleSeed,
+    decodeHoleSeed
   };
 
   if (typeof module !== 'undefined' && module.exports) {

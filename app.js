@@ -122,33 +122,85 @@ let count = 0;
   }
   buildStars(20261225);
 
-  function loadDailyRecord() {
+  function sanitizeShot(s) {
+    if (!s || typeof s !== 'object') return null;
+    if (!Number.isFinite(s.angle) || !Number.isFinite(s.speed)) return null;
+    const st = Number.isInteger(s.strokes) && s.strokes >= 1 ? s.strokes : 1;
+    return { angle: s.angle, speed: s.speed, strokes: st };
+  }
+
+  function loadDailyRecord(targetDateKey) {
+    const key = targetDateKey || dateKey;
     try {
       const raw = safeGet(DAILY_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.dateKey === dateKey && Array.isArray(parsed.strokes) && parsed.strokes.length === 3) {
-        return parsed;
+      if (parsed && parsed.dateKey === key && Array.isArray(parsed.strokes) && parsed.strokes.length === 3) {
+        const cleanStrokes = parsed.strokes.map(v => (Number.isInteger(v) && v >= 1 ? v : null));
+        const cleanShots = Array.isArray(parsed.bestShots) && parsed.bestShots.length === 3
+          ? parsed.bestShots.map(sanitizeShot)
+          : [null, null, null];
+        const bestTotal = Number.isInteger(parsed.bestTotal) && parsed.bestTotal >= 3 ? parsed.bestTotal : null;
+        return { dateKey: key, strokes: cleanStrokes, bestShots: cleanShots, bestTotal };
       }
     } catch {}
     return null;
   }
 
-  function saveDailyRecord(total) {
-    const prev = loadDailyRecord();
-    const bestTotal = prev && Number.isInteger(prev.bestTotal) ? Math.min(prev.bestTotal, total) : total;
+  function saveDailyProgress(completedTotal) {
+    const prev = loadDailyRecord(dateKey);
+    let bestTotal = prev ? prev.bestTotal : null;
+    if (Number.isInteger(completedTotal) && completedTotal >= 3) {
+      bestTotal = bestTotal === null ? completedTotal : Math.min(bestTotal, completedTotal);
+    }
     safeSet(DAILY_KEY, JSON.stringify({
       dateKey,
       strokes: dailyStrokes.slice(),
+      bestShots: dailyBestShots.map(sanitizeShot),
       bestTotal
     }));
   }
 
-  function showToast(text) {
-    toastEl.textContent = text;
-    toastEl.hidden = false;
+  function hideToast() {
     clearTimeout(showToast._timer);
-    showToast._timer = setTimeout(() => { toastEl.hidden = true; }, 1900);
+    toastEl.classList.remove('is-open', 'has-action');
+    try {
+      if (toastEl.matches(':popover-open')) toastEl.hidePopover();
+    } catch {}
+  }
+
+  function showToast(text, opts) {
+    const options = opts || {};
+    toastEl.replaceChildren();
+    const msg = document.createElement('span');
+    msg.className = 'toast-msg';
+    msg.textContent = text;
+    toastEl.appendChild(msg);
+
+    if (options.actionLabel && typeof options.onAction === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast-undo';
+      btn.textContent = options.actionLabel;
+      btn.onclick = () => {
+        hideToast();
+        options.onAction();
+      };
+      toastEl.appendChild(btn);
+      toastEl.classList.add('has-action');
+    } else {
+      toastEl.classList.remove('has-action');
+    }
+
+    try {
+      if (toastEl.matches(':popover-open')) toastEl.hidePopover();
+      toastEl.showPopover();
+    } catch {
+      toastEl.classList.add('is-open');
+    }
+    clearTimeout(showToast._timer);
+    const ms = options.duration || (options.onAction ? 4500 : 1900);
+    showToast._timer = setTimeout(hideToast, ms);
   }
 
   function updateMuteUI() {
@@ -194,12 +246,25 @@ let count = 0;
   function updateHUD() {
     el('modeDaily').setAttribute('aria-pressed', mode === 'daily' ? 'true' : 'false');
     el('modePractice').setAttribute('aria-pressed', mode === 'practice' ? 'true' : 'false');
-    el('holeProgress').textContent = mode === 'daily'
-      ? (dailyIndex + 1) + '/3'
-      : '#' + practiceNumber;
+
+    const progressEl = el('holeProgress');
+    progressEl.replaceChildren();
+    const lbl = document.createElement('span');
+    lbl.className = 'stat-label';
+    lbl.textContent = t('holeLabel');
+    const num = document.createTextNode(mode === 'daily' ? (' ' + (dailyIndex + 1) + '/3') : (' #' + practiceNumber));
+    progressEl.append(lbl, num);
+
     el('strokesNum').textContent = String(strokes);
     el('parNum').textContent = String(currentLevel.par);
-    if (phase === 'flying') {
+
+    const nextBlocked = mode === 'daily' && !Number.isInteger(dailyStrokes[dailyIndex]);
+    el('nextHole').setAttribute('aria-disabled', nextBlocked ? 'true' : 'false');
+
+    if (phase === 'aiming' && aimSpeed < W.MIN_SPEED) {
+      arenaHint.textContent = t('cancelAimHint');
+      arenaHint.classList.remove('is-hidden');
+    } else if (phase === 'flying') {
       arenaHint.textContent = t('recallHint');
       arenaHint.classList.remove('is-hidden');
     } else if (!hasAimedOnce && !holeCleared && !dailyCompleted) {
@@ -219,6 +284,12 @@ let count = 0;
     el('ghostLabel').textContent = t('ghostChallenge') + ' · ' + ghostData.strokes + ' ' + t('shotUnit');
   }
 
+  function clearChallengeHash() {
+    if (location.protocol !== 'file:' && /(?:^|[#&])[gs]=1\./i.test(location.hash)) {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+    }
+  }
+
   function resetBallToTee(clearPrevTrail) {
     audio.stopAim();
     audio.stopProximity();
@@ -236,7 +307,10 @@ let count = 0;
     activeTrail = [];
     accumulator = 0;
     if (clearPrevTrail) prevTrail = null;
-    if (phase !== 'sunk') phase = 'idle';
+    if (phase !== 'sunk') {
+      phase = 'idle';
+      if (ghostData && ghostSim) ghostLooping = true;
+    }
     aimPointerId = null;
     aimPreview = [];
     aimSpeed = 0;
@@ -246,6 +320,7 @@ let count = 0;
 
   function startHole(level, opts) {
     const keepGhost = Boolean(opts && opts.keepGhost);
+    const keepHash = Boolean(opts && opts.keepHash);
     currentLevel = level;
     strokes = 0;
     holeCleared = false;
@@ -263,6 +338,7 @@ let count = 0;
       ghostData = null;
       ghostSim = null;
       ghostLooping = false;
+      if (!keepHash) clearChallengeHash();
       updateGhostBanner();
     } else if (ghostData) {
       prepareGhostReplay();
@@ -285,17 +361,43 @@ let count = 0;
     ghostLooping = true;
   }
 
-  function switchMode(nextMode) {
-    if (mode === nextMode && !ghostData) return;
-    mode = nextMode;
-    if (mode === 'daily') {
-      dateKey = P.getDailyDateKey();
-      dailyLevels = P.generateDailyCourse(dateKey);
-      dailyIndex = 0;
+  function restoreDailyState() {
+    mode = 'daily';
+    dateKey = P.getDailyDateKey();
+    dailyLevels = P.generateDailyCourse(dateKey);
+    const rec = loadDailyRecord(dateKey);
+    if (rec) {
+      dailyStrokes = rec.strokes.slice();
+      dailyBestShots = rec.bestShots.slice();
+    } else {
       dailyStrokes = [null, null, null];
       dailyBestShots = [null, null, null];
-      startHole(dailyLevels[0], { keepGhost: false });
+    }
+
+    const firstOpen = dailyStrokes.findIndex(v => !Number.isInteger(v));
+    if (firstOpen === -1) {
+      dailyIndex = 2;
+      startHole(dailyLevels[2], { keepGhost: false });
+      strokes = dailyStrokes[2];
+      winningShot = dailyBestShots[2];
+      holeCleared = true;
+      dailyCompleted = true;
+      phase = 'sunk';
+      syncCount();
+      renderResultCard();
+      updateHUD();
     } else {
+      dailyIndex = firstOpen;
+      startHole(dailyLevels[dailyIndex], { keepGhost: false });
+    }
+  }
+
+  function switchMode(nextMode) {
+    if (mode === nextMode && !ghostData) return;
+    if (nextMode === 'daily') {
+      restoreDailyState();
+    } else {
+      mode = 'practice';
       practiceLevel = P.generatePracticeHole(practiceSeed);
       startHole(practiceLevel, { keepGhost: false });
     }
@@ -303,20 +405,83 @@ let count = 0;
 
   function retryHole() {
     const keepGhost = Boolean(ghostData && isGhostForCurrentHole());
+    const shouldOfferUndo = strokes > 0 && !holeCleared && !dailyCompleted;
+    const snapshot = shouldOfferUndo
+      ? {
+          levelId: currentLevel.id,
+          strokes,
+          lastShot: lastShot ? { ...lastShot } : null,
+          prevTrail: prevTrail ? prevTrail.slice() : null
+        }
+      : null;
+
     startHole(currentLevel, { keepGhost });
+
+    if (snapshot) {
+      showToast(t('resetDone'), {
+        actionLabel: t('undo'),
+        onAction: () => {
+          if (currentLevel.id !== snapshot.levelId || holeCleared) return;
+          strokes = snapshot.strokes;
+          lastShot = snapshot.lastShot;
+          prevTrail = snapshot.prevTrail;
+          syncCount();
+          updateHUD();
+        }
+      });
+    }
   }
 
   function nextHole() {
     if (mode === 'daily') {
+      if (!Number.isInteger(dailyStrokes[dailyIndex])) {
+        showToast(t('finishHoleFirst'));
+        return;
+      }
       if (dailyIndex < 2) {
         dailyIndex += 1;
         startHole(dailyLevels[dailyIndex], { keepGhost: false });
       } else {
-        // Cycle back to hole 1 of today's daily course
+        // Starting a fresh daily run: keep bestTotal and offer Undo (R099)
+        const prevSnapshot = {
+          dailyIndex,
+          dailyStrokes: dailyStrokes.slice(),
+          dailyBestShots: dailyBestShots.slice(),
+          dailyCompleted,
+          holeCleared,
+          strokes,
+          winningShot: winningShot ? { ...winningShot } : null
+        };
         dailyIndex = 0;
         dailyStrokes = [null, null, null];
         dailyBestShots = [null, null, null];
+        saveDailyProgress(null);
         startHole(dailyLevels[0], { keepGhost: false });
+        showToast(t('dailyResetDone'), {
+          actionLabel: t('undo'),
+          onAction: () => {
+            if (mode !== 'daily') return;
+            dailyIndex = prevSnapshot.dailyIndex;
+            dailyStrokes = prevSnapshot.dailyStrokes.slice();
+            dailyBestShots = prevSnapshot.dailyBestShots.slice();
+            saveDailyProgress(
+              dailyStrokes.every(Number.isInteger)
+                ? dailyStrokes.reduce((a, b) => a + b, 0)
+                : null
+            );
+            startHole(dailyLevels[dailyIndex], { keepGhost: false });
+            strokes = prevSnapshot.strokes;
+            winningShot = prevSnapshot.winningShot;
+            holeCleared = prevSnapshot.holeCleared;
+            dailyCompleted = prevSnapshot.dailyCompleted;
+            if (holeCleared) {
+              phase = 'sunk';
+              renderResultCard();
+            }
+            syncCount();
+            updateHUD();
+          }
+        });
       }
     } else {
       practiceSeed = ((Math.imul(practiceSeed, 1664525) + 1013904223) >>> 0) || 1;
@@ -335,43 +500,82 @@ let count = 0;
     return mode === 'practice' && ghostData.seed === practiceSeed;
   }
 
-  function buildShareHash() {
-    const shot = winningShot || lastShot || currentLevel.verifiedShot;
-    if (!shot) return '';
+  function buildGhostHash(shot, opts) {
+    if (!shot || !Number.isFinite(shot.angle) || !Number.isFinite(shot.speed)) return '';
+    const isDaily = opts && typeof opts.isDaily === 'boolean' ? opts.isDaily : mode === 'daily';
+    const holeIdx = opts && Number.isInteger(opts.holeIndex) ? opts.holeIndex : (isDaily ? dailyIndex : 0);
     return P.encodeChallenge({
-      isDaily: mode === 'daily',
-      dateKey: mode === 'daily' ? dateKey : null,
-      seed: mode === 'practice' ? practiceSeed : 0,
-      holeIndex: mode === 'daily' ? dailyIndex : 0,
-      strokes: winningShot ? winningShot.strokes : Math.max(1, strokes || 1),
+      isDaily,
+      dateKey: isDaily ? dateKey : null,
+      seed: isDaily ? 0 : practiceSeed,
+      holeIndex: holeIdx,
+      strokes: Math.max(1, shot.strokes || 1),
       angle: shot.angle,
       speed: shot.speed
     });
   }
 
-  async function copyShareLink() {
-    audio.unlock();
-    const encoded = buildShareHash();
-    if (!encoded) return;
-    let shareUrl = '';
+  function buildHoleSeedHash(opts) {
+    const isDaily = opts && typeof opts.isDaily === 'boolean' ? opts.isDaily : mode === 'daily';
+    const holeIdx = opts && Number.isInteger(opts.holeIndex) ? opts.holeIndex : (isDaily ? dailyIndex : 0);
+    return P.encodeHoleSeed({
+      isDaily,
+      dateKey: isDaily ? dateKey : null,
+      seed: isDaily ? 0 : practiceSeed,
+      holeIndex: holeIdx
+    });
+  }
+
+  function pickBestDailyShotIndex() {
+    let bestIdx = -1;
+    let bestStrokes = Infinity;
+    for (let i = 0; i < 3; i++) {
+      const s = dailyBestShots[i];
+      if (s && Number.isFinite(s.angle) && Number.isFinite(s.speed)) {
+        const st = Number.isInteger(s.strokes) ? s.strokes : (dailyStrokes[i] || 99);
+        if (st < bestStrokes) {
+          bestStrokes = st;
+          bestIdx = i;
+        }
+      }
+    }
+    return bestIdx;
+  }
+
+  function formatShareUrl(encodedHash) {
     if (location.protocol !== 'file:') {
       const base = location.origin + location.pathname;
-      shareUrl = base + '#' + encoded;
-      try { history.replaceState(null, '', '#' + encoded); } catch {}
-    } else {
-      shareUrl = '#' + encoded;
+      return encodedHash ? (base + '#' + encodedHash) : base;
     }
+    return encodedHash ? ('#' + encodedHash) : '';
+  }
+
+  function buildDailyReportText(shareUrl) {
+    const total = dailyStrokes.reduce((acc, v) => acc + (v || 0), 0);
+    const totalPar = dailyLevels.reduce((acc, l) => acc + l.par, 0);
+    const diff = total - totalPar;
+    const diffLabel = diff === 0 ? 'E' : (diff > 0 ? '+' + diff : String(diff));
+    const holesLine = dailyStrokes
+      .map((st, i) => 'H' + (i + 1) + ' ' + (st ?? '-') + (st === 1 ? '★' : ''))
+      .join(' · ');
+    const lines = [
+      'Orbit Golf · ' + P.formatDailyDate(dateKey),
+      holesLine + ' — ' + total + ' (' + diffLabel + ')'
+    ];
+    if (shareUrl) lines.push(shareUrl);
+    return lines.join('\n');
+  }
+
+  async function writeClipboard(text) {
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(shareUrl);
-        showToast(t('copied'));
-        return;
+        await navigator.clipboard.writeText(text);
+        return true;
       }
     } catch {}
-    // Fallback copy method for browsers without clipboard permission
     try {
       const area = document.createElement('textarea');
-      area.value = shareUrl;
+      area.value = text;
       area.setAttribute('readonly', '');
       area.style.position = 'fixed';
       area.style.opacity = '0';
@@ -379,33 +583,96 @@ let count = 0;
       area.select();
       const ok = document.execCommand('copy');
       area.remove();
-      showToast(ok ? t('copied') : t('copyFailed'));
+      return Boolean(ok);
     } catch {
-      showToast(t('copyFailed'));
+      return false;
     }
+  }
+
+  async function copyShareLink(preferDailyReport) {
+    audio.unlock();
+    let payload = '';
+    let toastKey = 'copied';
+    let encodedHash = '';
+
+    if (preferDailyReport && mode === 'daily' && dailyCompleted) {
+      const bestIdx = pickBestDailyShotIndex();
+      encodedHash = bestIdx >= 0
+        ? buildGhostHash(dailyBestShots[bestIdx], { isDaily: true, holeIndex: bestIdx })
+        : buildHoleSeedHash({ isDaily: true, holeIndex: 0 });
+      const url = formatShareUrl(encodedHash);
+      payload = buildDailyReportText(url);
+      toastKey = 'copiedDaily';
+    } else if (winningShot) {
+      // Only attach #g=... ghost trajectory after actually sinking the hole (never leak verifiedShot or crashed shots).
+      encodedHash = buildGhostHash(winningShot);
+      payload = formatShareUrl(encodedHash);
+      toastKey = 'copied';
+    } else {
+      // Before sinking: share pure hole seed (#s=...) with zero spoilers.
+      encodedHash = buildHoleSeedHash();
+      payload = formatShareUrl(encodedHash);
+      toastKey = 'copiedHole';
+    }
+
+    if (!payload) return;
+    if (location.protocol !== 'file:' && encodedHash) {
+      try { history.replaceState(null, '', '#' + encodedHash); } catch {}
+    }
+    const ok = await writeClipboard(payload);
+    showToast(ok ? t(toastKey) : t('copyFailed'));
   }
 
   function applyHashChallenge() {
     const decoded = P.decodeChallenge(location.hash);
-    if (!decoded) return false;
-    ghostData = decoded;
-    if (decoded.isDaily) {
-      mode = 'daily';
-      dateKey = decoded.dateKey;
-      dailyLevels = P.generateDailyCourse(dateKey);
-      dailyIndex = decoded.holeIndex;
-      dailyStrokes = [null, null, null];
-      dailyBestShots = [null, null, null];
-      startHole(dailyLevels[dailyIndex], { keepGhost: true });
-    } else {
-      mode = 'practice';
-      practiceSeed = decoded.seed;
-      practiceNumber = 1;
-      practiceLevel = P.generatePracticeHole(practiceSeed);
-      startHole(practiceLevel, { keepGhost: true });
+    if (decoded) {
+      ghostData = decoded;
+      if (decoded.isDaily) {
+        mode = 'daily';
+        dateKey = decoded.dateKey;
+        dailyLevels = P.generateDailyCourse(dateKey);
+        const rec = loadDailyRecord(dateKey);
+        dailyStrokes = rec ? rec.strokes.slice() : [null, null, null];
+        dailyBestShots = rec ? rec.bestShots.slice() : [null, null, null];
+        dailyIndex = decoded.holeIndex;
+        startHole(dailyLevels[dailyIndex], { keepGhost: true, keepHash: true });
+      } else {
+        mode = 'practice';
+        practiceSeed = decoded.seed;
+        practiceNumber = 1;
+        practiceLevel = P.generatePracticeHole(practiceSeed);
+        startHole(practiceLevel, { keepGhost: true, keepHash: true });
+      }
+      updateGhostBanner();
+      return true;
     }
-    updateGhostBanner();
-    return true;
+
+    const seedOnly = P.decodeHoleSeed(location.hash);
+    if (seedOnly) {
+      ghostData = null;
+      ghostSim = null;
+      ghostLooping = false;
+      if (seedOnly.isDaily) {
+        mode = 'daily';
+        dateKey = seedOnly.dateKey;
+        dailyLevels = P.generateDailyCourse(dateKey);
+        const rec = loadDailyRecord(dateKey);
+        dailyStrokes = rec ? rec.strokes.slice() : [null, null, null];
+        dailyBestShots = rec ? rec.bestShots.slice() : [null, null, null];
+        dailyIndex = seedOnly.holeIndex;
+        startHole(dailyLevels[dailyIndex], { keepGhost: false, keepHash: true });
+      } else {
+        mode = 'practice';
+        practiceSeed = seedOnly.seed;
+        practiceNumber = 1;
+        practiceLevel = P.generatePracticeHole(practiceSeed);
+        startHole(practiceLevel, { keepGhost: false, keepHash: true });
+      }
+      updateGhostBanner();
+      return true;
+    }
+
+    return false;
   }
 
   function spawnBurst(x, y, color, countNum, speedBase) {
@@ -429,17 +696,19 @@ let count = 0;
     const ghostNote = el('resultGhost');
     const scorecard = el('scorecard');
     const nextBtn = el('resultNext');
+    const shareBtn = el('resultShare');
 
     if (dailyCompleted) {
       const total = dailyStrokes.reduce((acc, v) => acc + (v || 0), 0);
       const totalPar = dailyLevels.reduce((acc, l) => acc + l.par, 0);
-      const rec = loadDailyRecord();
+      const rec = loadDailyRecord(dateKey);
       el('resultKicker').textContent = P.formatDailyDate(dateKey);
       el('resultTitle').textContent = t('dailyDoneTitle');
       const diff = total - totalPar;
       const diffLabel = diff === 0 ? 'E' : (diff > 0 ? '+' + diff : String(diff));
+      const bestVal = rec && Number.isInteger(rec.bestTotal) ? rec.bestTotal : total;
       el('resultSub').textContent = t('totalStrokes') + ' ' + total + ' (' + diffLabel + ') · ' +
-        t('bestDaily') + ' ' + (rec ? rec.bestTotal : total);
+        t('bestDaily') + ' ' + bestVal;
       ghostNote.hidden = true;
       scorecard.hidden = false;
       scorecard.replaceChildren();
@@ -453,6 +722,7 @@ let count = 0;
         cell.append(label, val);
         scorecard.appendChild(cell);
       });
+      shareBtn.textContent = t('shareDailyReport');
       nextBtn.textContent = t('playPractice');
     } else {
       const isAce = strokes === 1;
@@ -475,6 +745,7 @@ let count = 0;
       } else {
         ghostNote.hidden = true;
       }
+      shareBtn.textContent = t('shareDaily');
       nextBtn.textContent = t('nextHole');
     }
     resultCard.hidden = false;
@@ -495,7 +766,9 @@ let count = 0;
       dailyBestShots[dailyIndex] = winningShot;
       if (dailyStrokes.every(v => Number.isInteger(v))) {
         dailyCompleted = true;
-        saveDailyRecord(dailyStrokes.reduce((a, b) => a + b, 0));
+        saveDailyProgress(dailyStrokes.reduce((a, b) => a + b, 0));
+      } else {
+        saveDailyProgress(null);
       }
     }
     syncCount();
@@ -601,6 +874,7 @@ let count = 0;
     aimPower01 = 0;
     aimPreview = [];
     phase = 'aiming';
+    updateHUD();
   });
 
   canvas.addEventListener('pointermove', e => {
@@ -609,11 +883,13 @@ let count = 0;
     const dx = aimStartX - p.x;
     const dy = aimStartY - p.y;
     const dist = Math.hypot(dx, dy);
+    const wasCancel = aimSpeed < W.MIN_SPEED;
     if (dist < W.MIN_DRAG) {
       aimSpeed = 0;
       aimPower01 = 0;
       aimPreview = [];
       audio.updateAim(0);
+      if (!wasCancel) updateHUD();
       return;
     }
     aimAngle = Math.atan2(dy, dx);
@@ -621,6 +897,7 @@ let count = 0;
     aimPower01 = (aimSpeed - W.MIN_SPEED) / (W.MAX_SPEED - W.MIN_SPEED);
     aimPreview = P.predictAimPoints(currentLevel, aimAngle, aimSpeed).points;
     audio.updateAim(aimPower01);
+    if (wasCancel) updateHUD();
   });
 
   function cancelAim() {
@@ -631,6 +908,7 @@ let count = 0;
     aimPower01 = 0;
     aimPreview = [];
     phase = 'idle';
+    updateHUD();
   }
 
   canvas.addEventListener('pointerup', e => {
@@ -673,8 +951,8 @@ let count = 0;
   el('modePractice').onclick = () => { audio.unlock(); switchMode('practice'); };
   el('resetHole').onclick = () => { audio.unlock(); retryHole(); };
   el('nextHole').onclick = () => { audio.unlock(); nextHole(); };
-  el('share').onclick = () => copyShareLink();
-  el('resultShare').onclick = () => copyShareLink();
+  el('share').onclick = () => copyShareLink(dailyCompleted);
+  el('resultShare').onclick = () => copyShareLink(dailyCompleted);
   el('resultReplay').onclick = () => { audio.unlock(); retryHole(); };
   el('resultNext').onclick = () => {
     audio.unlock();
@@ -951,7 +1229,26 @@ let count = 0;
   }
 
   function drawAim() {
-    if (phase !== 'aiming' || aimSpeed < W.MIN_SPEED) return;
+    if (phase !== 'aiming') return;
+
+    // Visual cancel-origin ring at finger touch start (MIN_DRAG radius)
+    const inCancelZone = aimSpeed < W.MIN_SPEED;
+    ctx.save();
+    ctx.strokeStyle = inCancelZone ? 'rgba(235, 231, 222, 0.36)' : 'rgba(235, 231, 222, 0.16)';
+    ctx.lineWidth = inCancelZone ? 1.3 : 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.arc(aimStartX, aimStartY, W.MIN_DRAG, 0, Math.PI * 2);
+    ctx.stroke();
+    if (inCancelZone) {
+      ctx.fillStyle = 'rgba(235, 231, 222, 0.34)';
+      ctx.beginPath();
+      ctx.arc(aimStartX, aimStartY, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    if (inCancelZone) return;
     const tee = currentLevel.tee;
     const dragDist = P.dragFromSpeed(aimSpeed);
     const pullX = tee.x - Math.cos(aimAngle) * dragDist * 0.65;
@@ -1127,7 +1424,7 @@ let count = 0;
   // Boot
   translate();
   if (!applyHashChallenge()) {
-    startHole(dailyLevels[0], { keepGhost: false });
+    restoreDailyState();
   }
   resizeCanvas();
   requestAnimationFrame(tick);

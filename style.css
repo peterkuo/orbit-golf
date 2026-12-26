@@ -11,7 +11,7 @@
   --ghost: #6ec8c4;
   --radius: 12px;
   --tap-min: 44px;
-  --top-gap: 40px;
+  --top-gap: 16px;
   font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color-scheme: dark;
   background: var(--bg);
@@ -19,11 +19,11 @@
 }
 
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px, 6svh, 72px); }
+  :root { --top-gap: clamp(16px, 3svh, 36px); }
 }
 
 @media (max-height: 500px) {
-  :root { --top-gap: 28px; }
+  :root { --top-gap: 12px; }
 }
 
 * { box-sizing: border-box; }
@@ -199,6 +199,7 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 4px;
   min-height: 36px;
   padding: 4px 10px;
   border-radius: 999px;
@@ -209,6 +210,17 @@ button:disabled {
   font-weight: 600;
   letter-spacing: 0.02em;
   white-space: nowrap;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.stat-sep {
+  color: var(--muted);
+  opacity: 0.65;
 }
 
 .arena-wrap {
@@ -306,6 +318,8 @@ button:disabled {
   top: 50%;
   transform: translate(-50%, -50%);
   width: min(92%, 22rem);
+  max-height: calc(100% - 20px);
+  overflow-y: auto;
   padding: 20px 18px;
   border-radius: 18px;
   border: 1px solid var(--line-strong);
@@ -442,26 +456,56 @@ button:disabled {
   color: var(--accent);
 }
 
+.action-btn[aria-disabled="true"] {
+  opacity: 0.48;
+}
+
 .toast {
   position: fixed;
-  bottom: max(74px, calc(env(safe-area-inset-bottom, 0px) + 68px));
-  left: 50%;
+  inset: auto auto max(74px, calc(env(safe-area-inset-bottom, 0px) + 68px)) 50%;
   transform: translateX(-50%);
-  padding: 8px 16px;
+  margin: 0;
+  padding: 8px 14px;
   border-radius: 999px;
   border: 1px solid var(--line-strong);
   background: rgba(18, 26, 42, 0.96);
   color: var(--ink);
   font-size: 0.85rem;
-  max-width: calc(100vw - 32px);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  max-width: calc(100vw - 24px);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   pointer-events: none;
   z-index: 20;
 }
 
-.toast[hidden] { display: none; }
+.toast:not(:popover-open):not(.is-open) { display: none; }
+
+.toast.has-action { pointer-events: auto; }
+
+.toast-msg {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toast-undo {
+  min-width: auto;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(228, 197, 122, 0.45);
+  background: rgba(228, 197, 122, 0.16);
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.kbd-hint {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
 
 dialog {
   color: var(--ink);

@@ -66,7 +66,16 @@ const messages = {
     "timeoutHint": "Drift timeout — returned to tee",
     "dailyBadge": "Daily",
     "practiceBadge": "Practice",
-    "soundToggle": "Sound"
+    "soundToggle": "Sound",
+    "copiedHole": "Hole link copied — sink to include your ghost",
+    "copiedDaily": "Daily 3 scorecard & ghost link copied",
+    "shareDailyReport": "Share Daily 3",
+    "finishHoleFirst": "Sink this hole before advancing",
+    "cancelAimHint": "Release inside ring to cancel",
+    "undo": "Undo",
+    "resetDone": "Hole reset",
+    "dailyResetDone": "Started a fresh Daily 3 run",
+    "shortcutsHint": "Keys: R retry · N next · M mute · Esc cancel/recall"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -133,7 +142,16 @@ const messages = {
     "timeoutHint": "繞行過久，已回到發射台",
     "dailyBadge": "每日",
     "practiceBadge": "練習",
-    "soundToggle": "音效"
+    "soundToggle": "音效",
+    "copiedHole": "已複製本洞連結（進洞後可附帶幽靈軌跡）",
+    "copiedDaily": "已複製每日 3 洞戰績與幽靈連結",
+    "shareDailyReport": "分享每日戰績",
+    "finishHoleFirst": "請先將本洞打進蟲洞再前進下一洞",
+    "cancelAimHint": "在圈內放開即可取消出桿",
+    "undo": "復原",
+    "resetDone": "已重設本洞桿數",
+    "dailyResetDone": "已重新開始今日 3 洞挑戰",
+    "shortcutsHint": "快捷鍵：R 重來 · N 下一洞 · M 靜音 · Esc 取消／召回"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -200,7 +218,16 @@ const messages = {
     "timeoutHint": "绕行过久，已回到发射台",
     "dailyBadge": "每日",
     "practiceBadge": "练习",
-    "soundToggle": "音效"
+    "soundToggle": "音效",
+    "copiedHole": "已复制本洞链接（进洞后可附带幽灵轨迹）",
+    "copiedDaily": "已复制每日 3 洞战绩与幽灵链接",
+    "shareDailyReport": "分享每日战绩",
+    "finishHoleFirst": "请先将本洞打进虫洞再进入下一洞",
+    "cancelAimHint": "在圈内松开即可取消击球",
+    "undo": "撤销",
+    "resetDone": "已重置本洞杆数",
+    "dailyResetDone": "已重新开始今日 3 洞挑战",
+    "shortcutsHint": "快捷键：R 重来 · N 下一洞 · M 静音 · Esc 取消／召回"
   },
   "ja": {
     "name": "日本語",
@@ -267,7 +294,16 @@ const messages = {
     "timeoutHint": "時間切れ。発射台へ戻りました",
     "dailyBadge": "デイリー",
     "practiceBadge": "練習",
-    "soundToggle": "音声"
+    "soundToggle": "音声",
+    "copiedHole": "ホールのリンクをコピーしました（カップインでゴースト付き）",
+    "copiedDaily": "デイリー3ホールの成績とリンクをコピーしました",
+    "shareDailyReport": "デイリー成績を共有",
+    "finishHoleFirst": "先にこのホールをクリアしてください",
+    "cancelAimHint": "円内で離すとキャンセル",
+    "undo": "元に戻す",
+    "resetDone": "ホールをリセットしました",
+    "dailyResetDone": "デイリー3ホールを最初から開始しました",
+    "shortcutsHint": "キー操作：R リトライ · N 次へ · M ミュート · Esc キャンセル/戻す"
   },
   "ko": {
     "name": "한국어",
@@ -334,7 +370,16 @@ const messages = {
     "timeoutHint": "시간 초과 — 티로 복귀",
     "dailyBadge": "데일리",
     "practiceBadge": "연습",
-    "soundToggle": "사운드"
+    "soundToggle": "사운드",
+    "copiedHole": "홀 링크 복사됨 (홀인 후 고스트 포함)",
+    "copiedDaily": "데일리 3홀 기록과 링크 복사됨",
+    "shareDailyReport": "데일리 기록 공유",
+    "finishHoleFirst": "먼저 이 홀을 완료하세요",
+    "cancelAimHint": "원 안에서 놓으면 취소",
+    "undo": "실행 취소",
+    "resetDone": "홀이 초기화되었습니다",
+    "dailyResetDone": "오늘의 데일리 3홀을 새로 시작했습니다",
+    "shortcutsHint": "단축키: R 다시하기 · N 다음 · M 음소거 · Esc 취소/회수"
   },
   "es": {
     "name": "Español",
@@ -401,7 +446,16 @@ const messages = {
     "timeoutHint": "Tiempo agotado",
     "dailyBadge": "Diario",
     "practiceBadge": "Práctica",
-    "soundToggle": "Sonido"
+    "soundToggle": "Sonido",
+    "copiedHole": "Enlace del hoyo copiado (emboca para incluir fantasma)",
+    "copiedDaily": "Tarjeta diaria de 3 hoyos copiada",
+    "shareDailyReport": "Compartir diario",
+    "finishHoleFirst": "Completa este hoyo antes de avanzar",
+    "cancelAimHint": "Suelta dentro del aro para cancelar",
+    "undo": "Deshacer",
+    "resetDone": "Hoyo reiniciado",
+    "dailyResetDone": "Nueva ronda diaria iniciada",
+    "shortcutsHint": "Teclas: R reiniciar · N siguiente · M silencio · Esc cancelar"
   },
   "pt": {
     "name": "Português",
@@ -468,7 +522,16 @@ const messages = {
     "timeoutHint": "Tempo esgotado",
     "dailyBadge": "Diário",
     "practiceBadge": "Treino",
-    "soundToggle": "Som"
+    "soundToggle": "Som",
+    "copiedHole": "Link do buraco copiado (acerte para incluir fantasma)",
+    "copiedDaily": "Placar diário de 3 buracos copiado",
+    "shareDailyReport": "Compartilhar diário",
+    "finishHoleFirst": "Conclua este buraco antes de avançar",
+    "cancelAimHint": "Solte dentro do círculo para cancelar",
+    "undo": "Desfazer",
+    "resetDone": "Buraco reiniciado",
+    "dailyResetDone": "Nova rodada diária iniciada",
+    "shortcutsHint": "Teclas: R tentar novamente · N próximo · M mudo · Esc cancelar"
   },
   "fr": {
     "name": "Français",
@@ -535,7 +598,16 @@ const messages = {
     "timeoutHint": "Temps écoulé",
     "dailyBadge": "Jour",
     "practiceBadge": "Libre",
-    "soundToggle": "Son"
+    "soundToggle": "Son",
+    "copiedHole": "Lien du trou copié (réussissez pour inclure le fantôme)",
+    "copiedDaily": "Carte du jour (3 trous) copiée",
+    "shareDailyReport": "Partager le score",
+    "finishHoleFirst": "Terminez ce trou avant de continuer",
+    "cancelAimHint": "Relâchez dans le cercle pour annuler",
+    "undo": "Annuler",
+    "resetDone": "Trou réinitialisé",
+    "dailyResetDone": "Nouvelle série quotidienne lancée",
+    "shortcutsHint": "Touches : R réessayer · N suivant · M muet · Échap annuler"
   },
   "de": {
     "name": "Deutsch",
@@ -602,7 +674,16 @@ const messages = {
     "timeoutHint": "Zeitlimit erreicht",
     "dailyBadge": "Täglich",
     "practiceBadge": "Üben",
-    "soundToggle": "Ton"
+    "soundToggle": "Ton",
+    "copiedHole": "Loch-Link kopiert (einlochen für Geist-Spur)",
+    "copiedDaily": "Tages-Scorecard (3 Löcher) kopiert",
+    "shareDailyReport": "Tagesergebnis teilen",
+    "finishHoleFirst": "Bitte erst dieses Loch abschließen",
+    "cancelAimHint": "Im Kreis loslassen zum Abbrechen",
+    "undo": "Rückgängig",
+    "resetDone": "Loch zurückgesetzt",
+    "dailyResetDone": "Neue Tagesrunde gestartet",
+    "shortcutsHint": "Tasten: R neu · N weiter · M stumm · Esc abbrechen"
   },
   "it": {
     "name": "Italiano",
@@ -669,7 +750,16 @@ const messages = {
     "timeoutHint": "Tempo scaduto",
     "dailyBadge": "Giorno",
     "practiceBadge": "Pratica",
-    "soundToggle": "Audio"
+    "soundToggle": "Audio",
+    "copiedHole": "Link della buca copiato (imbuca per includere il fantasma)",
+    "copiedDaily": "Scheda giornaliera di 3 buche copiata",
+    "shareDailyReport": "Condividi giornaliera",
+    "finishHoleFirst": "Completa questa buca prima di avanzare",
+    "cancelAimHint": "Rilascia nel cerchio per annullare",
+    "undo": "Annulla",
+    "resetDone": "Buca azzerata",
+    "dailyResetDone": "Nuova sfida giornaliera avviata",
+    "shortcutsHint": "Tasti: R riprova · N avanti · M muto · Esc annulla"
   },
   "ru": {
     "name": "Русский",
@@ -736,7 +826,16 @@ const messages = {
     "timeoutHint": "Время вышло",
     "dailyBadge": "День",
     "practiceBadge": "Практика",
-    "soundToggle": "Звук"
+    "soundToggle": "Звук",
+    "copiedHole": "Ссылка на лунку скопирована (забейте для призрака)",
+    "copiedDaily": "Счёт дневных 3 лунок скопирован",
+    "shareDailyReport": "Поделиться счётом",
+    "finishHoleFirst": "Сначала пройдите эту лунку",
+    "cancelAimHint": "Отпустите в круге для отмены",
+    "undo": "Отменить",
+    "resetDone": "Лунка сброшена",
+    "dailyResetDone": "Начата новая дневная серия",
+    "shortcutsHint": "Клавиши: R повтор · N далее · M звук · Esc отмена"
   },
   "tr": {
     "name": "Türkçe",
@@ -803,7 +902,16 @@ const messages = {
     "timeoutHint": "Süre doldu",
     "dailyBadge": "Günlük",
     "practiceBadge": "Alıştırma",
-    "soundToggle": "Ses"
+    "soundToggle": "Ses",
+    "copiedHole": "Delik bağlantısı kopyalandı (hayalet için deliğe sokun)",
+    "copiedDaily": "Günlük 3 delik skoru kopyalandı",
+    "shareDailyReport": "Günlüğü paylaş",
+    "finishHoleFirst": "İlerlemeden önce bu deliği tamamlayın",
+    "cancelAimHint": "İptal için halka içinde bırakın",
+    "undo": "Geri al",
+    "resetDone": "Delik sıfırlandı",
+    "dailyResetDone": "Yeni günlük tur başlatıldı",
+    "shortcutsHint": "Tuşlar: R tekrar · N sonraki · M sessiz · Esc iptal"
   },
   "ar": {
     "name": "العربية",
@@ -870,7 +978,16 @@ const messages = {
     "timeoutHint": "انتهى الوقت",
     "dailyBadge": "يومي",
     "practiceBadge": "تدريب",
-    "soundToggle": "الصوت"
+    "soundToggle": "الصوت",
+    "copiedHole": "تم نسخ رابط الحفرة (أكملها لمشاركة الشبح)",
+    "copiedDaily": "تم نسخ نتيجة الحفر الثلاث اليومية",
+    "shareDailyReport": "مشاركة النتيجة اليومية",
+    "finishHoleFirst": "أكمل هذه الحفرة قبل الانتقال",
+    "cancelAimHint": "أفلت داخل الدائرة للإلغاء",
+    "undo": "تراجع",
+    "resetDone": "تمت إعادة ضبط الحفرة",
+    "dailyResetDone": "بدأت جولة يومية جديدة",
+    "shortcutsHint": "مفاتيح: R إعادة · N التالي · M كتم · Esc إلغاء"
   },
   "hi": {
     "name": "हिन्दी",
@@ -937,7 +1054,16 @@ const messages = {
     "timeoutHint": "समय समाप्त",
     "dailyBadge": "दैनिक",
     "practiceBadge": "अभ्यास",
-    "soundToggle": "ध्वनि"
+    "soundToggle": "ध्वनि",
+    "copiedHole": "होल लिंक कॉपी हुआ (घोस्ट के लिए होल पूरा करें)",
+    "copiedDaily": "दैनिक 3 होल स्कोरकार्ड कॉपी हुआ",
+    "shareDailyReport": "दैनिक स्कोर साझा करें",
+    "finishHoleFirst": "आगे बढ़ने से पहले यह होल पूरा करें",
+    "cancelAimHint": "रद्द करने के लिए घेरे में छोड़ें",
+    "undo": "पूर्ववत करें",
+    "resetDone": "होल रीसेट किया गया",
+    "dailyResetDone": "नया दैनिक 3-होल दौर शुरू हुआ",
+    "shortcutsHint": "कुंजियाँ: R पुनः प्रयास · N अगला · M म्यूट · Esc रद्द"
   },
   "bn": {
     "name": "বাংলা",
@@ -1004,7 +1130,16 @@ const messages = {
     "timeoutHint": "সময় শেষ",
     "dailyBadge": "দৈনিক",
     "practiceBadge": "অনুশীলন",
-    "soundToggle": "শব্দ"
+    "soundToggle": "শব্দ",
+    "copiedHole": "হোল লিংক কপি হয়েছে (ঘোস্টসহ শেয়ার করতে শেষ করুন)",
+    "copiedDaily": "দৈনিক ৩ হোলের স্কোরকার্ড কপি হয়েছে",
+    "shareDailyReport": "দৈনিক স্কোর শেয়ার করুন",
+    "finishHoleFirst": "পরের হোলে যেতে আগে এটি সম্পূর্ণ করুন",
+    "cancelAimHint": "বাতিল করতে বৃত্তের ভেতর ছাড়ুন",
+    "undo": "পূর্বাবস্থায় ফিরুন",
+    "resetDone": "হোল রিসেট হয়েছে",
+    "dailyResetDone": "নতুন দৈনিক ৩-হোল রাউন্ড শুরু হয়েছে",
+    "shortcutsHint": "কী: R পুনরায় · N পরবর্তী · M মিউট · Esc বাতিল"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1071,7 +1206,16 @@ const messages = {
     "timeoutHint": "Waktu habis",
     "dailyBadge": "Harian",
     "practiceBadge": "Latihan",
-    "soundToggle": "Suara"
+    "soundToggle": "Suara",
+    "copiedHole": "Tautan hole disalin (masukkan bola untuk hantu)",
+    "copiedDaily": "Kartu skor 3 hole harian disalin",
+    "shareDailyReport": "Bagikan skor harian",
+    "finishHoleFirst": "Selesaikan hole ini sebelum lanjut",
+    "cancelAimHint": "Lepas di dalam lingkaran untuk batal",
+    "undo": "Urungkan",
+    "resetDone": "Hole direset",
+    "dailyResetDone": "Ronde harian baru dimulai",
+    "shortcutsHint": "Tombol: R ulang · N lanjut · M bisu · Esc batal"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1138,7 +1282,16 @@ const messages = {
     "timeoutHint": "Hết giờ",
     "dailyBadge": "Ngày",
     "practiceBadge": "Luyện",
-    "soundToggle": "Âm thanh"
+    "soundToggle": "Âm thanh",
+    "copiedHole": "Đã chép liên kết hố (vào hố để kèm bóng ma)",
+    "copiedDaily": "Đã chép bảng điểm 3 hố hằng ngày",
+    "shareDailyReport": "Chia sẻ kết quả ngày",
+    "finishHoleFirst": "Hãy hoàn thành hố này trước khi đi tiếp",
+    "cancelAimHint": "Thả trong vòng tròn để hủy",
+    "undo": "Hoàn tác",
+    "resetDone": "Đã đặt lại hố",
+    "dailyResetDone": "Đã bắt đầu lượt 3 hố mới",
+    "shortcutsHint": "Phím: R thử lại · N tiếp · M tắt tiếng · Esc hủy"
   },
   "th": {
     "name": "ไทย",
@@ -1205,7 +1358,16 @@ const messages = {
     "timeoutHint": "หมดเวลา",
     "dailyBadge": "รายวัน",
     "practiceBadge": "ฝึกซ้อม",
-    "soundToggle": "เสียง"
+    "soundToggle": "เสียง",
+    "copiedHole": "คัดลอกลิงก์หลุมแล้ว (ลงหลุมเพื่อแนบเงา)",
+    "copiedDaily": "คัดลอกผลคะแนน 3 หลุมรายวันแล้ว",
+    "shareDailyReport": "แชร์ผลรายวัน",
+    "finishHoleFirst": "เล่นหลุมนี้ให้จบก่อนไปหลุมถัดไป",
+    "cancelAimHint": "ปล่อยในวงกลมเพื่อยกเลิก",
+    "undo": "เลิกทำ",
+    "resetDone": "รีเซ็ตหลุมแล้ว",
+    "dailyResetDone": "เริ่มรอบรายวัน 3 หลุมใหม่แล้ว",
+    "shortcutsHint": "ปุ่มลัด: R เริ่มใหม่ · N ถัดไป · M ปิดเสียง · Esc ยกเลิก"
   }
 };
 
