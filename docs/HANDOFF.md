@@ -65,3 +65,5 @@ node tools/preview.mjs
 
 - 目前每日 3 洞採 UTC 日期換洞（確保全球同一天拿到同一組題目）。
 - 未來可擴充：多桿連續幽靈回放、重力反轉特殊星球、每日成績圖卡匯出。
+
+- 2026-12-27 (v003): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
