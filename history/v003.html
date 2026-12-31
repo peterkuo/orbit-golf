@@ -1,0 +1,4509 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#0b101b">
+  <meta name="description" content="Orbit Golf — One-thumb gravitational slingshot golf around planets with daily 3-hole seeds and URL ghost trajectory challenges.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Orbit Golf">
+  <meta property="og:description" content="One-thumb gravitational slingshot golf around planets with daily 3-hole seeds and URL ghost trajectory challenges.">
+  <title>Orbit Golf</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #0b101b;
+  --surface: #121a2a;
+  --surface-elev: #172136;
+  --ink: #ebe7de;
+  --muted: #98a2b3;
+  --line: rgba(218, 224, 238, 0.14);
+  --line-strong: rgba(218, 224, 238, 0.28);
+  --accent: #e4c57a;
+  --accent-ink: #12161f;
+  --ghost: #6ec8c4;
+  --radius: 12px;
+  --tap-min: 44px;
+  --top-gap: 16px;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: dark;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(16px, 3svh, 36px); }
+}
+
+@media (max-height: 500px) {
+  :root { --top-gap: 12px; }
+}
+
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+body {
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(12px, env(safe-area-inset-right, 0px))
+           max(12px, env(safe-area-inset-bottom, 0px))
+           max(12px, env(safe-area-inset-left, 0px));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  background: radial-gradient(circle at 50% 24%, #131c2e 0%, #0b101b 66%, #070b14 100%);
+}
+
+.shell {
+  width: min(100%, 42rem);
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 8px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: 8px;
+  row-gap: 2px;
+  min-width: 0;
+}
+
+.brand strong {
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.meta-line {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.byline {
+  color: var(--muted);
+  user-select: text;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+button, select, #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 6px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+}
+
+button:hover, select:hover, #offline:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-elev);
+}
+
+button:active { opacity: 0.82; }
+
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  width: var(--tap-min);
+  height: var(--tap-min);
+  font-size: 1.05rem;
+  font-weight: 600;
+  border-radius: 999px;
+}
+
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  flex-wrap: nowrap;
+}
+
+.mode-switch {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: rgba(18, 26, 42, 0.9);
+  border: 1px solid var(--line);
+  gap: 2px;
+  min-width: 0;
+}
+
+.seg-btn {
+  min-width: 0;
+  min-height: 36px;
+  padding: 4px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seg-btn[aria-pressed="true"] {
+  background: rgba(228, 197, 122, 0.16);
+  color: var(--accent);
+}
+
+.hud-stats {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(18, 26, 42, 0.85);
+  color: var(--ink);
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.stat-label {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 500;
+}
+
+.stat-sep {
+  color: var(--muted);
+  opacity: 0.65;
+}
+
+.arena-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #090e18;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#field {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.ghost-banner {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 20px);
+  padding: 4px 6px 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(110, 200, 196, 0.35);
+  background: rgba(11, 18, 30, 0.88);
+  color: var(--ghost);
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: nowrap;
+  z-index: 3;
+}
+
+.ghost-banner[hidden] { display: none; }
+
+.ghost-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ghost);
+  flex-shrink: 0;
+}
+
+#ghostLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mini-btn {
+  min-width: 30px;
+  min-height: 30px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  background: rgba(110, 200, 196, 0.12);
+  border-color: rgba(110, 200, 196, 0.25);
+  color: var(--ink);
+}
+
+.arena-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(11, 16, 27, 0.72);
+  color: rgba(235, 231, 222, 0.72);
+  font-size: 0.78rem;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: calc(100% - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: opacity 220ms ease;
+}
+
+.arena-hint.is-hidden { opacity: 0; }
+
+.result-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(92%, 22rem);
+  max-height: calc(100% - 20px);
+  overflow-y: auto;
+  padding: 20px 18px;
+  border-radius: 18px;
+  border: 1px solid var(--line-strong);
+  background: rgba(14, 21, 35, 0.94);
+  text-align: center;
+  z-index: 5;
+}
+
+.result-card[hidden] { display: none; }
+
+.result-kicker {
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.result-card h2 {
+  margin: 0 0 4px;
+  font-size: 1.45rem;
+  font-weight: 600;
+}
+
+.result-sub {
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.result-ghost {
+  margin: 0 0 12px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: rgba(110, 200, 196, 0.12);
+  color: var(--ghost);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.result-ghost[hidden] { display: none; }
+
+.scorecard {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+
+.scorecard[hidden] { display: none; }
+
+.score-cell {
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(9, 14, 24, 0.65);
+  font-variant-numeric: tabular-nums;
+}
+
+.score-cell small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.score-cell strong {
+  font-size: 1.2rem;
+  color: var(--ink);
+}
+
+.score-cell.is-ace strong { color: var(--accent); }
+
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.result-actions button {
+  flex: 1 1 6.2rem;
+  min-height: 44px;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-primary:hover {
+  background: #ebd08d;
+  border-color: #ebd08d;
+}
+
+.btn-secondary {
+  background: var(--surface-elev);
+  color: var(--ink);
+}
+
+.actionbar {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.15fr;
+  gap: 8px;
+  min-width: 0;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 8px 10px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.action-btn span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.action-share {
+  border-color: rgba(228, 197, 122, 0.34);
+  color: var(--accent);
+}
+
+.action-btn[aria-disabled="true"] {
+  opacity: 0.48;
+}
+
+.toast {
+  position: fixed;
+  inset: auto auto max(74px, calc(env(safe-area-inset-bottom, 0px) + 68px)) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: rgba(18, 26, 42, 0.96);
+  color: var(--ink);
+  font-size: 0.85rem;
+  max-width: calc(100vw - 24px);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+  z-index: 20;
+}
+
+.toast:not(:popover-open):not(.is-open) { display: none; }
+
+.toast.has-action { pointer-events: auto; }
+
+.toast-msg {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.toast-undo {
+  min-width: auto;
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(228, 197, 122, 0.45);
+  background: rgba(228, 197, 122, 0.16);
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.kbd-hint {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+dialog {
+  color: var(--ink);
+  width: min(92vw, 28rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+dialog::backdrop {
+  background: rgba(5, 8, 14, 0.72);
+}
+
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.dialog-head h2 { margin: 0; font-size: 1.2rem; }
+
+.lang-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.lang-row label {
+  font-size: 0.92rem;
+  color: var(--muted);
+}
+
+#language {
+  min-width: max(7.4rem, 128px);
+  max-width: 65%;
+  font-size: 0.95rem;
+  white-space: nowrap;
+}
+
+dialog h3 {
+  margin: 1rem 0 0.25rem;
+  font-size: 0.95rem;
+  color: var(--accent);
+}
+
+dialog p {
+  margin: 0.25rem 0 0.6rem;
+  color: rgba(235, 231, 222, 0.88);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+#offline {
+  display: block;
+  margin-top: 1rem;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+#update[hidden] { display: none; }
+#update {
+  max-width: 100%;
+  width: 100%;
+  margin-top: 0.5rem;
+  padding: 8px 12px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+#updateStatus:not(:empty) {
+  display: block;
+  margin-block: 6px;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+footer {
+  border-top: 1px solid var(--line);
+  margin-top: 1.25rem;
+  padding-top: 0.9rem;
+  font-size: 0.86rem;
+  color: var(--muted);
+}
+
+footer a, summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Keep the release chooser inside Help. Allow long labels and large text. */
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.9rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.85rem; color: var(--muted); }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--surface-elev); border: 1px solid var(--line); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation; }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+#pastVersions a:active { opacity: 0.72; }
+
+@media (max-width: 400px) {
+  .seg-btn { padding: 4px 9px; font-size: 0.8rem; }
+  .stat-pill { padding: 4px 8px; font-size: 0.8rem; }
+  .action-btn { font-size: 0.82rem; padding: 6px 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand" dir="ltr">
+        <strong>Orbit Golf</strong>
+        <span class="meta-line">
+          <small id="version"></small>
+          <span class="byline">by TaiOne</span>
+        </span>
+      </div>
+      <div class="top-actions">
+        <button id="mute" class="icon-btn" type="button" aria-label="Mute sound" aria-pressed="false">
+          <svg id="muteIcon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M11 5 6 9H3v6h3l5 4V5z"/>
+            <path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7"/>
+            <path class="wave" d="M18.5 5.8a9 9 0 0 1 0 12.4"/>
+            <path class="slash" d="m16 9 5 6m0-6-5 6" hidden/>
+          </svg>
+        </button>
+        <button id="help" class="icon-btn" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="hud" aria-label="Status">
+      <div class="mode-switch" role="group">
+        <button id="modeDaily" class="seg-btn" type="button" aria-pressed="true" data-text="modeDaily">Daily 3</button>
+        <button id="modePractice" class="seg-btn" type="button" aria-pressed="false" data-text="modePractice">Practice</button>
+      </div>
+      <div class="hud-stats" dir="ltr">
+        <span class="stat-pill" id="holeProgress" aria-live="polite">1/3</span>
+        <span class="stat-pill" id="strokePill"><span id="strokesNum">0</span><span class="stat-sep" aria-hidden="true">·</span><span class="stat-label">P<span id="parNum">2</span></span></span>
+      </div>
+    </section>
+
+    <div class="arena-wrap">
+      <canvas id="field" aria-label="Orbit Golf playfield"></canvas>
+
+      <div id="ghostBanner" class="ghost-banner" hidden>
+        <span class="ghost-dot" aria-hidden="true"></span>
+        <span id="ghostLabel"></span>
+        <button id="ghostReplay" class="mini-btn" type="button" data-text="ghostReplay">Replay</button>
+        <button id="ghostDismiss" class="mini-btn" type="button" aria-label="Hide">×</button>
+      </div>
+
+      <p id="arenaHint" class="arena-hint" data-text="aimHint">Pull back to aim · Release to launch</p>
+
+      <div id="resultCard" class="result-card" role="dialog" aria-live="polite" hidden>
+        <div class="result-kicker" id="resultKicker"></div>
+        <h2 id="resultTitle"></h2>
+        <p id="resultSub" class="result-sub"></p>
+        <p id="resultGhost" class="result-ghost" hidden></p>
+        <div id="scorecard" class="scorecard" hidden></div>
+        <div class="result-actions">
+          <button id="resultShare" class="btn-secondary" type="button" data-text="shareDaily">Share Ghost</button>
+          <button id="resultReplay" class="btn-secondary" type="button" data-text="replayHole">Replay</button>
+          <button id="resultNext" class="btn-primary" type="button" data-text="nextHole">Next</button>
+        </div>
+      </div>
+    </div>
+
+    <nav class="actionbar">
+      <button id="resetHole" class="action-btn" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+          <path d="M3 3v5h5"/>
+        </svg>
+        <span data-text="resetHole">Retry</span>
+      </button>
+      <button id="nextHole" class="action-btn" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14"/>
+          <path d="m13 6 6 6-6 6"/>
+        </svg>
+        <span data-text="nextHole">Next</span>
+      </button>
+      <button id="share" class="action-btn action-share" type="button">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/>
+          <path d="M16 6l-4-4-4 4"/>
+          <path d="M12 2v13"/>
+        </svg>
+        <span data-text="share">Share</span>
+      </button>
+    </nav>
+  </main>
+
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" class="icon-btn" aria-label="Close">×</button>
+    </form>
+
+    <div class="lang-row">
+      <label for="language" data-text="language">Language</label>
+      <select id="language" aria-label="Language"></select>
+    </div>
+
+    <h3 data-text="howToTitle">How to play</h3>
+    <p data-text="howToPlay"></p>
+    <p class="kbd-hint" data-text="shortcutsHint"></p>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v003';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "howToTitle": "How to play",
+    "howToPlay": "Press and pull back anywhere on the field to aim your probe. Release to launch and bend around planetary gravity wells into the golden wormhole. Share your link to challenge friends against your ghost trajectory.",
+    "modeDaily": "Daily 3",
+    "modePractice": "Practice",
+    "strokesLabel": "Shots",
+    "parLabel": "Par",
+    "holeLabel": "Hole",
+    "mute": "Mute sound",
+    "unmute": "Unmute sound",
+    "resetHole": "Retry",
+    "nextHole": "Next",
+    "share": "Share",
+    "copied": "Ghost challenge link copied",
+    "copyFailed": "Copy the link from your address bar",
+    "aimHint": "Pull back to aim · Release to launch",
+    "recallHint": "Tap field to recall",
+    "ghostChallenge": "Ghost",
+    "ghostReplay": "Replay",
+    "ghostDismiss": "Hide",
+    "ghostBeat": "Ghost beaten",
+    "ghostTie": "Tied ghost",
+    "ghostLose": "Try one shot fewer",
+    "holeInOne": "Hole-in-One",
+    "sunkTitle": "In the wormhole",
+    "dailyDoneTitle": "Daily 3 Complete",
+    "totalStrokes": "Total",
+    "bestDaily": "Best today",
+    "replayHole": "Replay",
+    "playPractice": "Practice",
+    "shareDaily": "Share Ghost",
+    "shotUnit": "shots",
+    "crashHint": "Planet impact — adjust your arc",
+    "oobHint": "Left orbit — returned to tee",
+    "timeoutHint": "Drift timeout — returned to tee",
+    "dailyBadge": "Daily",
+    "practiceBadge": "Practice",
+    "soundToggle": "Sound",
+    "copiedHole": "Hole link copied — sink to include your ghost",
+    "copiedDaily": "Daily 3 scorecard & ghost link copied",
+    "shareDailyReport": "Share Daily 3",
+    "finishHoleFirst": "Sink this hole before advancing",
+    "cancelAimHint": "Release inside ring to cancel",
+    "undo": "Undo",
+    "resetDone": "Hole reset",
+    "dailyResetDone": "Started a fresh Daily 3 run",
+    "shortcutsHint": "Keys: R retry · N next · M mute · Esc cancel/recall"
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "pastTitle": "歷史版本",
+    "pastCurrent": "目前版本",
+    "pastHint": "開啟舊版會另開分頁，版本固定、設定分開保存，不影響目前版本。也可下載單檔 HTML。",
+    "openPast": "開啟",
+    "savePast": "下載",
+    "pastAll": "顯示全部版本",
+    "pastLoading": "載入中…",
+    "pastEmpty": "目前沒有可用的舊版。",
+    "pastUnavailable": "無法載入。請確認網路連線後重新展開歷史版本。",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
+    "updates": "主畫面版只在你按「檢查更新並安裝」時更新，下次開啟時生效。",
+    "downloadHelp": "另存目前版本為離線 HTML。下載不會更新主畫面版。要用新版，請更新後再下載。",
+    "fixedVersion": "離線 HTML 即使連網也不會自動更新。想用新版時，請重新下載。",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "clear": "清除",
+    "checkUpdate": "檢查更新並安裝",
+    "checking": "檢查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下載，下次開啟時生效。",
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "howToTitle": "玩法說明",
+    "howToPlay": "在畫布任一處按住並向後拉弓瞄準，觀察前段虛線引力軌跡後放手發射，借星球引力甩尾繞進金色蟲洞。進洞後可複製連結，讓朋友重播你的幽靈軌跡並挑戰少一桿。",
+    "modeDaily": "每日 3 洞",
+    "modePractice": "無盡練習",
+    "strokesLabel": "桿數",
+    "parLabel": "標準",
+    "holeLabel": "洞",
+    "mute": "靜音",
+    "unmute": "開啟音效",
+    "resetHole": "重來",
+    "nextHole": "下一洞",
+    "share": "分享幽靈",
+    "copied": "已複製幽靈挑戰連結",
+    "copyFailed": "請從網址列手動複製連結",
+    "aimHint": "按住向後拉弓 · 放手發射",
+    "recallHint": "輕點畫布可立即召回",
+    "ghostChallenge": "幽靈挑戰",
+    "ghostReplay": "重播",
+    "ghostDismiss": "關閉",
+    "ghostBeat": "超越幽靈",
+    "ghostTie": "平手幽靈",
+    "ghostLose": "再少一桿即可超越",
+    "holeInOne": "一桿進洞",
+    "sunkTitle": "漂亮進洞",
+    "dailyDoneTitle": "每日 3 洞完成",
+    "totalStrokes": "總桿數",
+    "bestDaily": "今日最佳",
+    "replayHole": "再打一次",
+    "playPractice": "前往練習",
+    "shareDaily": "分享這桿幽靈",
+    "shotUnit": "桿",
+    "crashHint": "撞擊星球，已回到發射台",
+    "oobHint": "飛離軌道，已回到發射台",
+    "timeoutHint": "繞行過久，已回到發射台",
+    "dailyBadge": "每日",
+    "practiceBadge": "練習",
+    "soundToggle": "音效",
+    "copiedHole": "已複製本洞連結（進洞後可附帶幽靈軌跡）",
+    "copiedDaily": "已複製每日 3 洞戰績與幽靈連結",
+    "shareDailyReport": "分享每日戰績",
+    "finishHoleFirst": "請先將本洞打進蟲洞再前進下一洞",
+    "cancelAimHint": "在圈內放開即可取消出桿",
+    "undo": "復原",
+    "resetDone": "已重設本洞桿數",
+    "dailyResetDone": "已重新開始今日 3 洞挑戰",
+    "shortcutsHint": "快捷鍵：R 重來 · N 下一洞 · M 靜音 · Esc 取消／召回"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "pastTitle": "历史版本",
+    "pastCurrent": "当前版本",
+    "pastHint": "旧版会在新标签页中打开，版本固定，设置单独保存，不影响当前版本。也可下载单个 HTML 文件。",
+    "openPast": "打开",
+    "savePast": "下载",
+    "pastAll": "显示全部版本",
+    "pastLoading": "正在加载…",
+    "pastEmpty": "暂无可用的旧版。",
+    "pastUnavailable": "加载失败。请联网后重新展开历史版本。",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "browserUpdates": "浏览器每次打开时自动检查并更新。",
+    "updates": "主屏幕版仅在你点击“检查更新并安装”时更新，下次打开时生效。",
+    "downloadHelp": "将当前版本另存为离线 HTML。下载不会更新已安装的应用。更新后请重新下载。",
+    "fixedVersion": "离线 HTML 即使联网也不会自动更新。想用新版时，请重新下载。",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "clear": "清除",
+    "checkUpdate": "检查更新并安装",
+    "checking": "检查中…",
+    "latest": "已是最新版。",
+    "updated": "新版已下载，下次打开时生效。",
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "howToTitle": "玩法说明",
+    "howToPlay": "按住画布并向后拉弓瞄准，观察虚线引力轨迹后放手发射，借助星球引力甩尾进入虫洞。分享链接可让朋友重播你的幽灵轨迹。",
+    "modeDaily": "每日 3 洞",
+    "modePractice": "无尽练习",
+    "strokesLabel": "杆数",
+    "parLabel": "标准",
+    "holeLabel": "洞",
+    "mute": "静音",
+    "unmute": "开启音效",
+    "resetHole": "重来",
+    "nextHole": "下一洞",
+    "share": "分享幽灵",
+    "copied": "已复制幽灵挑战链接",
+    "copyFailed": "请从地址栏手动复制",
+    "aimHint": "按住向后拉弓 · 放手发射",
+    "recallHint": "轻点画布立即召回",
+    "ghostChallenge": "幽灵挑战",
+    "ghostReplay": "重播",
+    "ghostDismiss": "关闭",
+    "ghostBeat": "超越幽灵",
+    "ghostTie": "平手幽灵",
+    "ghostLose": "再少一杆超越",
+    "holeInOne": "一杆进洞",
+    "sunkTitle": "漂亮进洞",
+    "dailyDoneTitle": "每日 3 洞完成",
+    "totalStrokes": "总杆数",
+    "bestDaily": "今日最佳",
+    "replayHole": "再打一次",
+    "playPractice": "前往练习",
+    "shareDaily": "分享这杆幽灵",
+    "shotUnit": "杆",
+    "crashHint": "撞击星球，已回到发射台",
+    "oobHint": "飞离轨道，已回到发射台",
+    "timeoutHint": "绕行过久，已回到发射台",
+    "dailyBadge": "每日",
+    "practiceBadge": "练习",
+    "soundToggle": "音效",
+    "copiedHole": "已复制本洞链接（进洞后可附带幽灵轨迹）",
+    "copiedDaily": "已复制每日 3 洞战绩与幽灵链接",
+    "shareDailyReport": "分享每日战绩",
+    "finishHoleFirst": "请先将本洞打进虫洞再进入下一洞",
+    "cancelAimHint": "在圈内松开即可取消击球",
+    "undo": "撤销",
+    "resetDone": "已重置本洞杆数",
+    "dailyResetDone": "已重新开始今日 3 洞挑战",
+    "shortcutsHint": "快捷键：R 重来 · N 下一洞 · M 静音 · Esc 取消／召回"
+  },
+  "ja": {
+    "name": "日本語",
+    "pastTitle": "バージョン履歴",
+    "pastCurrent": "現在のバージョン",
+    "pastHint": "旧版は別のタブで開きます。自動更新はなく、設定は別に保存されます。現在の版には影響しません。HTML ファイルもダウンロードできます。",
+    "openPast": "開く",
+    "savePast": "ダウンロード",
+    "pastAll": "すべてのバージョンを表示",
+    "pastLoading": "読み込み中…",
+    "pastEmpty": "利用できる旧版はありません。",
+    "pastUnavailable": "接続を確認して履歴を開き直してください。",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
+    "updates": "インストール版は「更新を確認してインストール」を押したときだけ更新され、次回起動時に反映されます。",
+    "downloadHelp": "現在の版をオフライン用 HTML として保存します。インストール版は更新されません。更新後に再度ダウンロードしてください。",
+    "fixedVersion": "HTML ファイルはオンラインでも自動更新されません。新版を使うには再度ダウンロードしてください。",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "clear": "クリア",
+    "checkUpdate": "更新を確認してインストール",
+    "checking": "確認中…",
+    "latest": "最新のバージョンです。",
+    "updated": "次回起動時に新しいバージョンが適用されます。",
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "howToTitle": "遊び方",
+    "howToPlay": "画面を押したまま後ろに引いて照準し、離して発射。惑星の重力を利用してワームホールへ導きましょう。リンクでゴースト軌道を共有できます。",
+    "modeDaily": "デイリー3",
+    "modePractice": "練習",
+    "strokesLabel": "打数",
+    "parLabel": "パー",
+    "holeLabel": "ホール",
+    "mute": "消音",
+    "unmute": "音声オン",
+    "resetHole": "やり直す",
+    "nextHole": "次へ",
+    "share": "共有",
+    "copied": "ゴーストリンクをコピーしました",
+    "copyFailed": "アドレスバーからコピーしてください",
+    "aimHint": "引いて狙う · 離して発射",
+    "recallHint": "タップで戻す",
+    "ghostChallenge": "ゴースト",
+    "ghostReplay": "再生",
+    "ghostDismiss": "閉じる",
+    "ghostBeat": "ゴースト撃破",
+    "ghostTie": "同打数",
+    "ghostLose": "あと1打縮めよう",
+    "holeInOne": "ホールインワン",
+    "sunkTitle": "カップイン",
+    "dailyDoneTitle": "デイリー3完了",
+    "totalStrokes": "合計",
+    "bestDaily": "今日のベスト",
+    "replayHole": "もう一度",
+    "playPractice": "練習へ",
+    "shareDaily": "ゴースト共有",
+    "shotUnit": "打",
+    "crashHint": "惑星に衝突。再挑戦しましょう",
+    "oobHint": "軌道外。発射台へ戻りました",
+    "timeoutHint": "時間切れ。発射台へ戻りました",
+    "dailyBadge": "デイリー",
+    "practiceBadge": "練習",
+    "soundToggle": "音声",
+    "copiedHole": "ホールのリンクをコピーしました（カップインでゴースト付き）",
+    "copiedDaily": "デイリー3ホールの成績とリンクをコピーしました",
+    "shareDailyReport": "デイリー成績を共有",
+    "finishHoleFirst": "先にこのホールをクリアしてください",
+    "cancelAimHint": "円内で離すとキャンセル",
+    "undo": "元に戻す",
+    "resetDone": "ホールをリセットしました",
+    "dailyResetDone": "デイリー3ホールを最初から開始しました",
+    "shortcutsHint": "キー操作：R リトライ · N 次へ · M ミュート · Esc キャンセル/戻す"
+  },
+  "ko": {
+    "name": "한국어",
+    "pastTitle": "버전 기록",
+    "pastCurrent": "현재 버전",
+    "pastHint": "이전 버전은 새 탭에서 열리며 자동으로 업데이트되지 않습니다. 설정은 별도로 저장되며 현재 버전에는 영향을 주지 않습니다. HTML 파일도 받을 수 있습니다.",
+    "openPast": "열기",
+    "savePast": "다운로드",
+    "pastAll": "모든 버전 표시",
+    "pastLoading": "불러오는 중…",
+    "pastEmpty": "사용 가능한 이전 버전이 없습니다.",
+    "pastUnavailable": "인터넷 연결을 확인하고 버전 기록을 다시 여세요.",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
+    "updates": "설치된 앱은 ‘업데이트 확인 및 설치’를 누를 때만 업데이트됩니다. 다음 실행부터 적용됩니다.",
+    "downloadHelp": "현재 버전을 오프라인 HTML로 저장합니다. 설치된 앱은 업데이트되지 않습니다. 업데이트 후 다시 다운로드하세요.",
+    "fixedVersion": "HTML 파일은 인터넷에 연결해도 자동으로 업데이트되지 않습니다. 새 버전은 다시 다운로드하세요.",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "clear": "초기화",
+    "checkUpdate": "업데이트 확인 및 설치",
+    "checking": "확인 중…",
+    "latest": "최신 버전입니다.",
+    "updated": "새 버전은 다음에 열 때 적용됩니다.",
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "howToTitle": "플레이 방법",
+    "howToPlay": "화면을 누른 채 뒤로 당겨 조준하고 놓아 발사하세요. 행성의 중력을 이용해 웜홀에 넣으세요. 링크로 고스트 궤적을 공유할 수 있습니다.",
+    "modeDaily": "데일리 3",
+    "modePractice": "연습",
+    "strokesLabel": "타수",
+    "parLabel": "파",
+    "holeLabel": "홀",
+    "mute": "음소거",
+    "unmute": "소리 켜기",
+    "resetHole": "다시",
+    "nextHole": "다음",
+    "share": "공유",
+    "copied": "고스트 링크를 복사했습니다",
+    "copyFailed": "주소창에서 링크를 복사하세요",
+    "aimHint": "당겨서 조준 · 놓아서 발사",
+    "recallHint": "탭하여 복귀",
+    "ghostChallenge": "고스트",
+    "ghostReplay": "재생",
+    "ghostDismiss": "닫기",
+    "ghostBeat": "고스트 승리",
+    "ghostTie": "동타",
+    "ghostLose": "한 타 줄여보세요",
+    "holeInOne": "홀인원",
+    "sunkTitle": "홀인!",
+    "dailyDoneTitle": "데일리 3 완료",
+    "totalStrokes": "합계",
+    "bestDaily": "오늘 최고",
+    "replayHole": "다시 하기",
+    "playPractice": "연습 모드",
+    "shareDaily": "고스트 공유",
+    "shotUnit": "타",
+    "crashHint": "행성 충돌 — 다시 조준하세요",
+    "oobHint": "궤도 이탈 — 티로 복귀",
+    "timeoutHint": "시간 초과 — 티로 복귀",
+    "dailyBadge": "데일리",
+    "practiceBadge": "연습",
+    "soundToggle": "사운드",
+    "copiedHole": "홀 링크 복사됨 (홀인 후 고스트 포함)",
+    "copiedDaily": "데일리 3홀 기록과 링크 복사됨",
+    "shareDailyReport": "데일리 기록 공유",
+    "finishHoleFirst": "먼저 이 홀을 완료하세요",
+    "cancelAimHint": "원 안에서 놓으면 취소",
+    "undo": "실행 취소",
+    "resetDone": "홀이 초기화되었습니다",
+    "dailyResetDone": "오늘의 데일리 3홀을 새로 시작했습니다",
+    "shortcutsHint": "단축키: R 다시하기 · N 다음 · M 음소거 · Esc 취소/회수"
+  },
+  "es": {
+    "name": "Español",
+    "pastTitle": "Historial de versiones",
+    "pastCurrent": "Versión actual",
+    "pastHint": "Abre una versión fija en otra pestaña con ajustes independientes o descarga el archivo HTML. La versión actual no cambia.",
+    "openPast": "Abrir",
+    "savePast": "Descargar",
+    "pastAll": "Ver todas las versiones",
+    "pastLoading": "Cargando…",
+    "pastEmpty": "No hay versiones anteriores disponibles.",
+    "pastUnavailable": "Comprueba la conexión y vuelve a abrir el historial.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
+    "updates": "Para actualizar la aplicación instalada, pulsa «Buscar e instalar actualizaciones». El cambio se aplicará al volver a abrirla.",
+    "downloadHelp": "Guarda la versión actual como HTML sin conexión. La descarga no actualiza la aplicación instalada. Vuelve a descargar el archivo tras actualizar.",
+    "fixedVersion": "El archivo HTML no se actualiza automáticamente, ni siquiera con conexión. Vuelve a descargarlo para obtener una versión nueva.",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "clear": "Borrar",
+    "checkUpdate": "Buscar e instalar actualizaciones",
+    "checking": "Buscando…",
+    "latest": "Ya tienes la última versión.",
+    "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "howToTitle": "Cómo jugar",
+    "howToPlay": "Mantén pulsado y tira hacia atrás para apuntar. Suelta para lanzar y aprovechar la gravedad de los planetas hasta el agujero de gusano.",
+    "modeDaily": "Diario 3",
+    "modePractice": "Práctica",
+    "strokesLabel": "Golpes",
+    "parLabel": "Par",
+    "holeLabel": "Hoyo",
+    "mute": "Silenciar",
+    "unmute": "Activar sonido",
+    "resetHole": "Reintentar",
+    "nextHole": "Siguiente",
+    "share": "Compartir",
+    "copied": "Enlace fantasma copiado",
+    "copyFailed": "Copia la URL desde la barra",
+    "aimHint": "Tira para apuntar · Suelta para lanzar",
+    "recallHint": "Toca para recuperar",
+    "ghostChallenge": "Fantasma",
+    "ghostReplay": "Repetir",
+    "ghostDismiss": "Ocultar",
+    "ghostBeat": "Superado",
+    "ghostTie": "Empate",
+    "ghostLose": "Intenta menos golpes",
+    "holeInOne": "Hoyo en uno",
+    "sunkTitle": "En el hoyo",
+    "dailyDoneTitle": "Diario 3 completado",
+    "totalStrokes": "Total",
+    "bestDaily": "Mejor hoy",
+    "replayHole": "Repetir",
+    "playPractice": "Práctica",
+    "shareDaily": "Compartir fantasma",
+    "shotUnit": "golpes",
+    "crashHint": "Impacto — ajusta el tiro",
+    "oobHint": "Fuera de órbita",
+    "timeoutHint": "Tiempo agotado",
+    "dailyBadge": "Diario",
+    "practiceBadge": "Práctica",
+    "soundToggle": "Sonido",
+    "copiedHole": "Enlace del hoyo copiado (emboca para incluir fantasma)",
+    "copiedDaily": "Tarjeta diaria de 3 hoyos copiada",
+    "shareDailyReport": "Compartir diario",
+    "finishHoleFirst": "Completa este hoyo antes de avanzar",
+    "cancelAimHint": "Suelta dentro del aro para cancelar",
+    "undo": "Deshacer",
+    "resetDone": "Hoyo reiniciado",
+    "dailyResetDone": "Nueva ronda diaria iniciada",
+    "shortcutsHint": "Teclas: R reiniciar · N siguiente · M silencio · Esc cancelar"
+  },
+  "pt": {
+    "name": "Português",
+    "pastTitle": "Histórico de versões",
+    "pastCurrent": "Versão atual",
+    "pastHint": "Abra uma versão fixa em outra aba com configurações separadas ou baixe o arquivo HTML. A versão atual não muda.",
+    "openPast": "Abrir",
+    "savePast": "Baixar",
+    "pastAll": "Ver todas as versões",
+    "pastLoading": "Carregando…",
+    "pastEmpty": "Não há versões anteriores disponíveis.",
+    "pastUnavailable": "Confira a conexão e abra o histórico novamente.",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "browserUpdates": "O navegador procura atualizações ao abrir a página.",
+    "updates": "Para atualizar o aplicativo instalado, toque em “Verificar e instalar atualizações”. A nova versão será usada na próxima abertura.",
+    "downloadHelp": "Salva a versão atual como HTML offline. O download não atualiza o aplicativo instalado. Baixe o arquivo novamente após atualizar.",
+    "fixedVersion": "O arquivo HTML não se atualiza sozinho, mesmo com internet. Baixe-o novamente para obter uma versão mais recente.",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "clear": "Limpar",
+    "checkUpdate": "Verificar e instalar atualizações",
+    "checking": "Verificando…",
+    "latest": "Você já tem a versão mais recente.",
+    "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "howToTitle": "Como jogar",
+    "howToPlay": "Segure e puxe para trás para mirar. Solte para lançar usando a gravidade dos planetas até o buraco de minhoca.",
+    "modeDaily": "Diário 3",
+    "modePractice": "Treino",
+    "strokesLabel": "Tacadas",
+    "parLabel": "Par",
+    "holeLabel": "Buraco",
+    "mute": "Silenciar",
+    "unmute": "Ativar som",
+    "resetHole": "Repetir",
+    "nextHole": "Próximo",
+    "share": "Compartilhar",
+    "copied": "Link fantasma copiado",
+    "copyFailed": "Copie o link na barra de endereços",
+    "aimHint": "Puxe para mirar · Solte para lançar",
+    "recallHint": "Toque para recolher",
+    "ghostChallenge": "Fantasma",
+    "ghostReplay": "Rever",
+    "ghostDismiss": "Ocultar",
+    "ghostBeat": "Superado",
+    "ghostTie": "Empate",
+    "ghostLose": "Tente menos tacadas",
+    "holeInOne": "Hole-in-One",
+    "sunkTitle": "No buraco",
+    "dailyDoneTitle": "Diário 3 concluído",
+    "totalStrokes": "Total",
+    "bestDaily": "Melhor hoje",
+    "replayHole": "Repetir",
+    "playPractice": "Treino",
+    "shareDaily": "Compartilhar",
+    "shotUnit": "tacadas",
+    "crashHint": "Colisão — tente outro ângulo",
+    "oobHint": "Fora de órbita",
+    "timeoutHint": "Tempo esgotado",
+    "dailyBadge": "Diário",
+    "practiceBadge": "Treino",
+    "soundToggle": "Som",
+    "copiedHole": "Link do buraco copiado (acerte para incluir fantasma)",
+    "copiedDaily": "Placar diário de 3 buracos copiado",
+    "shareDailyReport": "Compartilhar diário",
+    "finishHoleFirst": "Conclua este buraco antes de avançar",
+    "cancelAimHint": "Solte dentro do círculo para cancelar",
+    "undo": "Desfazer",
+    "resetDone": "Buraco reiniciado",
+    "dailyResetDone": "Nova rodada diária iniciada",
+    "shortcutsHint": "Teclas: R tentar novamente · N próximo · M mudo · Esc cancelar"
+  },
+  "fr": {
+    "name": "Français",
+    "pastTitle": "Historique des versions",
+    "pastCurrent": "Version actuelle",
+    "pastHint": "Ouvrez une version fixe dans un nouvel onglet avec ses propres réglages ou téléchargez le fichier HTML. La version actuelle reste inchangée.",
+    "openPast": "Ouvrir",
+    "savePast": "Télécharger",
+    "pastAll": "Voir toutes les versions",
+    "pastLoading": "Chargement…",
+    "pastEmpty": "Aucune version antérieure disponible.",
+    "pastUnavailable": "Vérifiez votre connexion et rouvrez l’historique.",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
+    "updates": "Pour mettre à jour l’application installée, choisissez « Rechercher et installer les mises à jour ». La mise à jour prendra effet à la prochaine ouverture.",
+    "downloadHelp": "Enregistre la version actuelle en HTML hors ligne sans mettre à jour l’application installée. Téléchargez à nouveau le fichier après la mise à jour.",
+    "fixedVersion": "Le fichier HTML ne se met jamais à jour automatiquement, même en ligne. Téléchargez-le à nouveau pour obtenir une version plus récente.",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "clear": "Effacer",
+    "checkUpdate": "Rechercher et installer les mises à jour",
+    "checking": "Vérification…",
+    "latest": "La version est à jour.",
+    "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "howToTitle": "Comment jouer",
+    "howToPlay": "Tirez en arrière pour viser et relâchez pour lancer la sonde autour des planètes jusqu’au trou de ver.",
+    "modeDaily": "Jour 3",
+    "modePractice": "Libre",
+    "strokesLabel": "Coups",
+    "parLabel": "Par",
+    "holeLabel": "Trou",
+    "mute": "Couper le son",
+    "unmute": "Activer le son",
+    "resetHole": "Rejouer",
+    "nextHole": "Suivant",
+    "share": "Partager",
+    "copied": "Lien fantôme copié",
+    "copyFailed": "Copiez l’URL depuis la barre",
+    "aimHint": "Tirez pour viser · Relâchez",
+    "recallHint": "Touchez pour rappeler",
+    "ghostChallenge": "Fantôme",
+    "ghostReplay": "Revoir",
+    "ghostDismiss": "Fermer",
+    "ghostBeat": "Fantôme battu",
+    "ghostTie": "Égalité",
+    "ghostLose": "Tentez un coup de moins",
+    "holeInOne": "Trou en un",
+    "sunkTitle": "Dans le trou",
+    "dailyDoneTitle": "Défi du jour terminé",
+    "totalStrokes": "Total",
+    "bestDaily": "Record du jour",
+    "replayHole": "Rejouer",
+    "playPractice": "Libre",
+    "shareDaily": "Partager",
+    "shotUnit": "coups",
+    "crashHint": "Impact — ajustez l’arc",
+    "oobHint": "Hors orbite",
+    "timeoutHint": "Temps écoulé",
+    "dailyBadge": "Jour",
+    "practiceBadge": "Libre",
+    "soundToggle": "Son",
+    "copiedHole": "Lien du trou copié (réussissez pour inclure le fantôme)",
+    "copiedDaily": "Carte du jour (3 trous) copiée",
+    "shareDailyReport": "Partager le score",
+    "finishHoleFirst": "Terminez ce trou avant de continuer",
+    "cancelAimHint": "Relâchez dans le cercle pour annuler",
+    "undo": "Annuler",
+    "resetDone": "Trou réinitialisé",
+    "dailyResetDone": "Nouvelle série quotidienne lancée",
+    "shortcutsHint": "Touches : R réessayer · N suivant · M muet · Échap annuler"
+  },
+  "de": {
+    "name": "Deutsch",
+    "pastTitle": "Versionsverlauf",
+    "pastCurrent": "Aktuelle Version",
+    "pastHint": "Öffne eine feste Version mit eigenen Einstellungen in einem neuen Tab oder lade die HTML-Datei herunter. Die aktuelle Version bleibt unverändert.",
+    "openPast": "Öffnen",
+    "savePast": "Herunterladen",
+    "pastAll": "Alle Versionen anzeigen",
+    "pastLoading": "Wird geladen…",
+    "pastEmpty": "Keine älteren Versionen verfügbar.",
+    "pastUnavailable": "Prüfe die Internetverbindung und öffne den Versionsverlauf erneut.",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
+    "updates": "Zum Aktualisieren der installierten App „Updates suchen und installieren“ wählen. Die neue Version wird beim nächsten Öffnen aktiv.",
+    "downloadHelp": "Speichert die aktuelle Version als Offline-HTML. Die installierte App bleibt unverändert. Nach einem Update die Datei erneut herunterladen.",
+    "fixedVersion": "Die HTML-Datei wird auch mit Internetverbindung nicht automatisch aktualisiert. Lade sie für eine neuere Version erneut herunter.",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "clear": "Löschen",
+    "checkUpdate": "Updates suchen und installieren",
+    "checking": "Suche läuft…",
+    "latest": "Die Version ist aktuell.",
+    "updated": "Das Update wird beim nächsten Öffnen wirksam.",
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "howToTitle": "Spielanleitung",
+    "howToPlay": "Ziehe zum Zielen nach hinten und lass los, um die Sonde mithilfe der Schwerkraft um Planeten ins Wurmloch zu lenken.",
+    "modeDaily": "Täglich 3",
+    "modePractice": "Üben",
+    "strokesLabel": "Schläge",
+    "parLabel": "Par",
+    "holeLabel": "Bahn",
+    "mute": "Stumm",
+    "unmute": "Ton an",
+    "resetHole": "Neu",
+    "nextHole": "Weiter",
+    "share": "Teilen",
+    "copied": "Geist-Link kopiert",
+    "copyFailed": "Link aus der Adresszeile kopieren",
+    "aimHint": "Ziehen zum Zielen · Loslassen",
+    "recallHint": "Tippen zum Zurückholen",
+    "ghostChallenge": "Geist",
+    "ghostReplay": "Replay",
+    "ghostDismiss": "Aus",
+    "ghostBeat": "Geist geschlagen",
+    "ghostTie": "Gleichstand",
+    "ghostLose": "Noch ein Schlag weniger",
+    "holeInOne": "Ass",
+    "sunkTitle": "Eingelocht",
+    "dailyDoneTitle": "Tägliche 3 fertig",
+    "totalStrokes": "Gesamt",
+    "bestDaily": "Tagesbestwert",
+    "replayHole": "Nochmal",
+    "playPractice": "Üben",
+    "shareDaily": "Geist teilen",
+    "shotUnit": "Schläge",
+    "crashHint": "Aufprall — neuen Bogen wählen",
+    "oobHint": "Aus der Umlaufbahn",
+    "timeoutHint": "Zeitlimit erreicht",
+    "dailyBadge": "Täglich",
+    "practiceBadge": "Üben",
+    "soundToggle": "Ton",
+    "copiedHole": "Loch-Link kopiert (einlochen für Geist-Spur)",
+    "copiedDaily": "Tages-Scorecard (3 Löcher) kopiert",
+    "shareDailyReport": "Tagesergebnis teilen",
+    "finishHoleFirst": "Bitte erst dieses Loch abschließen",
+    "cancelAimHint": "Im Kreis loslassen zum Abbrechen",
+    "undo": "Rückgängig",
+    "resetDone": "Loch zurückgesetzt",
+    "dailyResetDone": "Neue Tagesrunde gestartet",
+    "shortcutsHint": "Tasten: R neu · N weiter · M stumm · Esc abbrechen"
+  },
+  "it": {
+    "name": "Italiano",
+    "pastTitle": "Cronologia versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione fissa in una nuova scheda con impostazioni separate o scarica il file HTML. La versione attuale non cambia.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Controlla la connessione e riapri la cronologia.",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
+    "updates": "Per aggiornare l’app installata, seleziona «Cerca e installa aggiornamenti». La nuova versione sarà attiva alla prossima apertura.",
+    "downloadHelp": "Salva la versione attuale come HTML offline senza aggiornare l’app installata. Scarica di nuovo il file dopo l’aggiornamento.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Scaricalo di nuovo per ottenere una versione più recente.",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "clear": "Azzera",
+    "checkUpdate": "Cerca e installa aggiornamenti",
+    "checking": "Verifica in corso…",
+    "latest": "Hai già la versione più recente.",
+    "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "howToTitle": "Come giocare",
+    "howToPlay": "Tira indietro per mirare e rilascia per lanciare usando la gravità dei pianeti fino al cunicolo spaziale.",
+    "modeDaily": "Giorno 3",
+    "modePractice": "Pratica",
+    "strokesLabel": "Colpi",
+    "parLabel": "Par",
+    "holeLabel": "Buca",
+    "mute": "Muto",
+    "unmute": "Audio on",
+    "resetHole": "Riprova",
+    "nextHole": "Avanti",
+    "share": "Condividi",
+    "copied": "Link fantasma copiato",
+    "copyFailed": "Copia l’indirizzo dalla barra",
+    "aimHint": "Tira per mirare · Rilascia",
+    "recallHint": "Tocca per richiamare",
+    "ghostChallenge": "Fantasma",
+    "ghostReplay": "Rivedi",
+    "ghostDismiss": "Chiudi",
+    "ghostBeat": "Battuto",
+    "ghostTie": "Pareggio",
+    "ghostLose": "Prova un colpo in meno",
+    "holeInOne": "Buca in uno",
+    "sunkTitle": "In buca",
+    "dailyDoneTitle": "3 buche completate",
+    "totalStrokes": "Totale",
+    "bestDaily": "Meglio oggi",
+    "replayHole": "Rigioca",
+    "playPractice": "Pratica",
+    "shareDaily": "Condividi",
+    "shotUnit": "colpi",
+    "crashHint": "Impatto — cambia arco",
+    "oobHint": "Fuori orbita",
+    "timeoutHint": "Tempo scaduto",
+    "dailyBadge": "Giorno",
+    "practiceBadge": "Pratica",
+    "soundToggle": "Audio",
+    "copiedHole": "Link della buca copiato (imbuca per includere il fantasma)",
+    "copiedDaily": "Scheda giornaliera di 3 buche copiata",
+    "shareDailyReport": "Condividi giornaliera",
+    "finishHoleFirst": "Completa questa buca prima di avanzare",
+    "cancelAimHint": "Rilascia nel cerchio per annullare",
+    "undo": "Annulla",
+    "resetDone": "Buca azzerata",
+    "dailyResetDone": "Nuova sfida giornaliera avviata",
+    "shortcutsHint": "Tasti: R riprova · N avanti · M muto · Esc annulla"
+  },
+  "ru": {
+    "name": "Русский",
+    "pastTitle": "История версий",
+    "pastCurrent": "Текущая версия",
+    "pastHint": "Откройте версию без автообновлений в новой вкладке с отдельными настройками или скачайте HTML-файл. Текущая версия не изменится.",
+    "openPast": "Открыть",
+    "savePast": "Скачать",
+    "pastAll": "Все версии",
+    "pastLoading": "Загрузка…",
+    "pastEmpty": "Нет доступных предыдущих версий.",
+    "pastUnavailable": "Проверьте подключение и снова откройте историю версий.",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "browserUpdates": "При каждом открытии браузер проверяет обновления.",
+    "updates": "Чтобы обновить установленное приложение, нажмите «Проверить и установить обновления». Новая версия откроется при следующем запуске.",
+    "downloadHelp": "Сохраните текущую версию в автономный HTML-файл. Скачивание не обновляет установленное приложение. После обновления скачайте файл снова.",
+    "fixedVersion": "HTML-файл не обновляется автоматически даже при подключении к интернету. Чтобы получить новую версию, скачайте файл ещё раз.",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "clear": "Сброс",
+    "checkUpdate": "Проверить и установить обновления",
+    "checking": "Проверка…",
+    "latest": "У вас последняя версия.",
+    "updated": "Новая версия будет доступна при следующем запуске.",
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "howToTitle": "Как играть",
+    "howToPlay": "Потяните назад для прицеливания и отпустите, чтобы обогнуть планеты по гравитации и попасть в червоточину.",
+    "modeDaily": "День 3",
+    "modePractice": "Практика",
+    "strokesLabel": "Удары",
+    "parLabel": "Пар",
+    "holeLabel": "Лунка",
+    "mute": "Без звука",
+    "unmute": "Звук",
+    "resetHole": "Заново",
+    "nextHole": "Далее",
+    "share": "Поделиться",
+    "copied": "Ссылка-призрак скопирована",
+    "copyFailed": "Скопируйте ссылку из строки",
+    "aimHint": "Тяните для прицела · Отпустите",
+    "recallHint": "Нажмите для возврата",
+    "ghostChallenge": "Призрак",
+    "ghostReplay": "Повтор",
+    "ghostDismiss": "Скрыть",
+    "ghostBeat": "Призрак побеждён",
+    "ghostTie": "Ничья",
+    "ghostLose": "Попробуйте за меньшее число",
+    "holeInOne": "С первого удара",
+    "sunkTitle": "Попадание",
+    "dailyDoneTitle": "3 лунки пройдены",
+    "totalStrokes": "Всего",
+    "bestDaily": "Лучшее сегодня",
+    "replayHole": "Ещё раз",
+    "playPractice": "Практика",
+    "shareDaily": "Поделиться",
+    "shotUnit": "уд.",
+    "crashHint": "Удар о планету",
+    "oobHint": "Вне орбиты",
+    "timeoutHint": "Время вышло",
+    "dailyBadge": "День",
+    "practiceBadge": "Практика",
+    "soundToggle": "Звук",
+    "copiedHole": "Ссылка на лунку скопирована (забейте для призрака)",
+    "copiedDaily": "Счёт дневных 3 лунок скопирован",
+    "shareDailyReport": "Поделиться счётом",
+    "finishHoleFirst": "Сначала пройдите эту лунку",
+    "cancelAimHint": "Отпустите в круге для отмены",
+    "undo": "Отменить",
+    "resetDone": "Лунка сброшена",
+    "dailyResetDone": "Начата новая дневная серия",
+    "shortcutsHint": "Клавиши: R повтор · N далее · M звук · Esc отмена"
+  },
+  "tr": {
+    "name": "Türkçe",
+    "pastTitle": "Sürüm geçmişi",
+    "pastCurrent": "Geçerli sürüm",
+    "pastHint": "Ayarları ayrı tutulan sabit bir sürümü yeni sekmede açın veya HTML dosyasını indirin. Geçerli sürüm değişmez.",
+    "openPast": "Aç",
+    "savePast": "İndir",
+    "pastAll": "Tüm sürümleri göster",
+    "pastLoading": "Yükleniyor…",
+    "pastEmpty": "Önceki sürüm yok.",
+    "pastUnavailable": "Bağlantıyı kontrol edip sürüm geçmişini yeniden açın.",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
+    "updates": "Yüklü uygulamayı güncellemek için “Güncellemeleri denetle ve yükle” seçeneğine dokunun. Yeni sürüm bir sonraki açılışta etkinleşir.",
+    "downloadHelp": "Geçerli sürümü çevrimdışı HTML olarak kaydeder. Yüklü uygulama güncellenmez. Güncellemeden sonra dosyayı yeniden indirin.",
+    "fixedVersion": "HTML dosyası internete bağlıyken bile otomatik olarak güncellenmez. Yeni sürüm için dosyayı yeniden indirin.",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "clear": "Sıfırla",
+    "checkUpdate": "Güncellemeleri denetle ve yükle",
+    "checking": "Kontrol ediliyor…",
+    "latest": "Sürüm güncel.",
+    "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "howToTitle": "Nasıl oynanır",
+    "howToPlay": "Nişan almak için geriye çekip bırakın; gezegen yerçekimini kullanarak solucan deliğine girin.",
+    "modeDaily": "Günlük 3",
+    "modePractice": "Alıştırma",
+    "strokesLabel": "Vuruş",
+    "parLabel": "Par",
+    "holeLabel": "Delik",
+    "mute": "Sesi kapat",
+    "unmute": "Sesi aç",
+    "resetHole": "Tekrar",
+    "nextHole": "Sonraki",
+    "share": "Paylaş",
+    "copied": "Hayalet bağlantı kopyalandı",
+    "copyFailed": "Adresi çubuktan kopyalayın",
+    "aimHint": "Çek ve nişan al · Bırak",
+    "recallHint": "Geri çağırmak için dokun",
+    "ghostChallenge": "Hayalet",
+    "ghostReplay": "Tekrar",
+    "ghostDismiss": "Gizle",
+    "ghostBeat": "Hayalet geçildi",
+    "ghostTie": "Berabere",
+    "ghostLose": "Daha az vuruş dene",
+    "holeInOne": "Tek vuruş",
+    "sunkTitle": "Deliğe girdi",
+    "dailyDoneTitle": "Günlük 3 tamam",
+    "totalStrokes": "Toplam",
+    "bestDaily": "Bugünün en iyisi",
+    "replayHole": "Tekrar",
+    "playPractice": "Alıştırma",
+    "shareDaily": "Paylaş",
+    "shotUnit": "vuruş",
+    "crashHint": "Çarpışma — açıyı değiştir",
+    "oobHint": "Yörünge dışı",
+    "timeoutHint": "Süre doldu",
+    "dailyBadge": "Günlük",
+    "practiceBadge": "Alıştırma",
+    "soundToggle": "Ses",
+    "copiedHole": "Delik bağlantısı kopyalandı (hayalet için deliğe sokun)",
+    "copiedDaily": "Günlük 3 delik skoru kopyalandı",
+    "shareDailyReport": "Günlüğü paylaş",
+    "finishHoleFirst": "İlerlemeden önce bu deliği tamamlayın",
+    "cancelAimHint": "İptal için halka içinde bırakın",
+    "undo": "Geri al",
+    "resetDone": "Delik sıfırlandı",
+    "dailyResetDone": "Yeni günlük tur başlatıldı",
+    "shortcutsHint": "Tuşlar: R tekrar · N sonraki · M sessiz · Esc iptal"
+  },
+  "ar": {
+    "name": "العربية",
+    "pastTitle": "سجل الإصدارات",
+    "pastCurrent": "الإصدار الحالي",
+    "pastHint": "افتح إصدارًا ثابتًا بإعدادات مستقلة في علامة تبويب جديدة أو نزّل ملف HTML. لن يتغير الإصدار الحالي.",
+    "openPast": "فتح",
+    "savePast": "تنزيل",
+    "pastAll": "عرض كل الإصدارات",
+    "pastLoading": "جارٍ التحميل…",
+    "pastEmpty": "لا توجد إصدارات سابقة متاحة.",
+    "pastUnavailable": "تحقق من الاتصال بالإنترنت وافتح سجل الإصدارات مجددًا.",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
+    "updates": "لتحديث التطبيق المثبّت، اختر «التحقق من التحديثات وتثبيتها». يسري التحديث عند فتح التطبيق مجددًا.",
+    "downloadHelp": "احفظ الإصدار الحالي كملف HTML للاستخدام دون اتصال. لا يؤدي التنزيل إلى تحديث التطبيق المثبّت. نزّل الملف مجددًا بعد التحديث.",
+    "fixedVersion": "لا يتحدّث ملف HTML تلقائيًا حتى عند الاتصال بالإنترنت. نزّله مرة أخرى للحصول على إصدار أحدث.",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "clear": "مسح",
+    "checkUpdate": "التحقق من التحديثات وتثبيتها",
+    "checking": "جارٍ التحقّق…",
+    "latest": "لديك أحدث إصدار.",
+    "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "howToTitle": "طريقة اللعب",
+    "howToPlay": "اسحب للخلف للتصويب ثم أفلت لإطلاق الكرة حول جاذبية الكواكب نحو الثقب الدودي.",
+    "modeDaily": "يومي 3",
+    "modePractice": "تدريب",
+    "strokesLabel": "ضربات",
+    "parLabel": "معدل",
+    "holeLabel": "حفرة",
+    "mute": "كتم الصوت",
+    "unmute": "تشغيل الصوت",
+    "resetHole": "إعادة",
+    "nextHole": "التالي",
+    "share": "مشاركة",
+    "copied": "تم نسخ رابط الشبح",
+    "copyFailed": "انسخ الرابط من شريط العنوان",
+    "aimHint": "اسحب للتصويب · أفلت للإطلاق",
+    "recallHint": "انقر للعودة",
+    "ghostChallenge": "شبح",
+    "ghostReplay": "إعادة",
+    "ghostDismiss": "إخفاء",
+    "ghostBeat": "تفوقت على الشبح",
+    "ghostTie": "تعادل",
+    "ghostLose": "حاول بضربة أقل",
+    "holeInOne": "ضربة واحدة",
+    "sunkTitle": "في الهدف",
+    "dailyDoneTitle": "اكتملت الحفر 3",
+    "totalStrokes": "المجموع",
+    "bestDaily": "الأفضل اليوم",
+    "replayHole": "إعادة",
+    "playPractice": "تدريب",
+    "shareDaily": "مشاركة",
+    "shotUnit": "ضربات",
+    "crashHint": "اصطدام بكوكب",
+    "oobHint": "خارج المدار",
+    "timeoutHint": "انتهى الوقت",
+    "dailyBadge": "يومي",
+    "practiceBadge": "تدريب",
+    "soundToggle": "الصوت",
+    "copiedHole": "تم نسخ رابط الحفرة (أكملها لمشاركة الشبح)",
+    "copiedDaily": "تم نسخ نتيجة الحفر الثلاث اليومية",
+    "shareDailyReport": "مشاركة النتيجة اليومية",
+    "finishHoleFirst": "أكمل هذه الحفرة قبل الانتقال",
+    "cancelAimHint": "أفلت داخل الدائرة للإلغاء",
+    "undo": "تراجع",
+    "resetDone": "تمت إعادة ضبط الحفرة",
+    "dailyResetDone": "بدأت جولة يومية جديدة",
+    "shortcutsHint": "مفاتيح: R إعادة · N التالي · M كتم · Esc إلغاء"
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "pastTitle": "संस्करण इतिहास",
+    "pastCurrent": "मौजूदा संस्करण",
+    "pastHint": "अलग सेटिंग वाला पुराना संस्करण नए टैब में खोलें या HTML फ़ाइल डाउनलोड करें। यह अपने आप अपडेट नहीं होगा और मौजूदा संस्करण नहीं बदलेगा।",
+    "openPast": "खोलें",
+    "savePast": "डाउनलोड करें",
+    "pastAll": "सभी संस्करण दिखाएँ",
+    "pastLoading": "लोड हो रहा है…",
+    "pastEmpty": "कोई पुराना संस्करण उपलब्ध नहीं है।",
+    "pastUnavailable": "इंटरनेट कनेक्शन जाँचें और इतिहास फिर से खोलें।",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
+    "updates": "इंस्टॉल किए गए ऐप को अपडेट करने के लिए “अपडेट देखें और इंस्टॉल करें” चुनें। अगली बार खोलने पर नया संस्करण चलेगा।",
+    "downloadHelp": "मौजूदा संस्करण को ऑफ़लाइन HTML फ़ाइल में सहेजें। डाउनलोड से इंस्टॉल किया गया ऐप अपडेट नहीं होगा। अपडेट के बाद फ़ाइल फिर डाउनलोड करें।",
+    "fixedVersion": "इंटरनेट से जुड़े होने पर भी HTML फ़ाइल अपने आप अपडेट नहीं होती। नए संस्करण के लिए इसे दोबारा डाउनलोड करें।",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "clear": "रीसेट",
+    "checkUpdate": "अपडेट देखें और इंस्टॉल करें",
+    "checking": "जाँच जारी है…",
+    "latest": "आपके पास नवीनतम संस्करण है।",
+    "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "howToTitle": "कैसे खेलें",
+    "howToPlay": "निशाना लगाने के लिए पीछे खींचें और छोड़ें। ग्रहों के गुरुत्वाकर्षण से गेंद को वर्महोल में पहुँचाएँ।",
+    "modeDaily": "दैनिक 3",
+    "modePractice": "अभ्यास",
+    "strokesLabel": "शॉट",
+    "parLabel": "पार",
+    "holeLabel": "होल",
+    "mute": "म्यूट",
+    "unmute": "ध्वनि चालू",
+    "resetHole": "फिर से",
+    "nextHole": "अगला",
+    "share": "साझा करें",
+    "copied": "घोस्ट लिंक कॉपी हुआ",
+    "copyFailed": "एड्रेस बार से कॉपी करें",
+    "aimHint": "खींचकर निशाना · छोड़ें",
+    "recallHint": "वापस लाने के लिए टैप करें",
+    "ghostChallenge": "घोस्ट",
+    "ghostReplay": "दोहराएँ",
+    "ghostDismiss": "हटाएँ",
+    "ghostBeat": "घोस्ट हराया",
+    "ghostTie": "बराबरी",
+    "ghostLose": "एक कम शॉट का प्रयास",
+    "holeInOne": "होल-इन-वन",
+    "sunkTitle": "सफल!",
+    "dailyDoneTitle": "दैनिक 3 पूर्ण",
+    "totalStrokes": "कुल",
+    "bestDaily": "आज सर्वश्रेष्ठ",
+    "replayHole": "फिर से",
+    "playPractice": "अभ्यास",
+    "shareDaily": "साझा करें",
+    "shotUnit": "शॉट",
+    "crashHint": "ग्रह से टकराव",
+    "oobHint": "कक्षा से बाहर",
+    "timeoutHint": "समय समाप्त",
+    "dailyBadge": "दैनिक",
+    "practiceBadge": "अभ्यास",
+    "soundToggle": "ध्वनि",
+    "copiedHole": "होल लिंक कॉपी हुआ (घोस्ट के लिए होल पूरा करें)",
+    "copiedDaily": "दैनिक 3 होल स्कोरकार्ड कॉपी हुआ",
+    "shareDailyReport": "दैनिक स्कोर साझा करें",
+    "finishHoleFirst": "आगे बढ़ने से पहले यह होल पूरा करें",
+    "cancelAimHint": "रद्द करने के लिए घेरे में छोड़ें",
+    "undo": "पूर्ववत करें",
+    "resetDone": "होल रीसेट किया गया",
+    "dailyResetDone": "नया दैनिक 3-होल दौर शुरू हुआ",
+    "shortcutsHint": "कुंजियाँ: R पुनः प्रयास · N अगला · M म्यूट · Esc रद्द"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "pastTitle": "সংস্করণের ইতিহাস",
+    "pastCurrent": "বর্তমান সংস্করণ",
+    "pastHint": "আলাদা সেটিংসসহ পুরোনো সংস্করণ নতুন ট্যাবে খুলুন বা HTML ফাইল ডাউনলোড করুন। এটি নিজে থেকে আপডেট হবে না এবং বর্তমান সংস্করণ বদলাবে না।",
+    "openPast": "খুলুন",
+    "savePast": "ডাউনলোড",
+    "pastAll": "সব সংস্করণ দেখুন",
+    "pastLoading": "লোড হচ্ছে…",
+    "pastEmpty": "কোনো পুরোনো সংস্করণ নেই।",
+    "pastUnavailable": "ইন্টারনেট সংযোগ দেখে আবার ইতিহাস খুলুন।",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
+    "updates": "ইনস্টল করা অ্যাপ আপডেট করতে “আপডেট খুঁজুন ও ইনস্টল করুন” বেছে নিন। পরের বার খুললে নতুন সংস্করণ চালু হবে।",
+    "downloadHelp": "বর্তমান সংস্করণ অফলাইন HTML ফাইল হিসেবে রাখুন। ডাউনলোড করলে ইনস্টল করা অ্যাপ আপডেট হয় না। আপডেটের পর আবার ডাউনলোড করুন।",
+    "fixedVersion": "ইন্টারনেট সংযোগ থাকলেও HTML ফাইল নিজে থেকে আপডেট হয় না। নতুন সংস্করণের জন্য আবার ডাউনলোড করুন।",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "clear": "মুছুন",
+    "checkUpdate": "আপডেট খুঁজুন ও ইনস্টল করুন",
+    "checking": "যাচাই চলছে…",
+    "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
+    "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "howToTitle": "খেলার নিয়ম",
+    "howToPlay": "পিছনে টেনে লক্ষ্য ঠিক করুন ও ছেড়ে দিন। গ্রহের মহাকর্ষ কাজে লাগিয়ে বল ওয়ার্মহোলে পাঠান।",
+    "modeDaily": "দৈনিক ৩",
+    "modePractice": "অনুশীলন",
+    "strokesLabel": "শট",
+    "parLabel": "পার",
+    "holeLabel": "হোল",
+    "mute": "নীরব",
+    "unmute": "শব্দ চালু",
+    "resetHole": "আবার",
+    "nextHole": "পরেরটি",
+    "share": "শেয়ার",
+    "copied": "ঘোস্ট লিংক কপি হয়েছে",
+    "copyFailed": "ঠিকানা বার থেকে কপি করুন",
+    "aimHint": "টেনে লক্ষ্য · ছেড়ে দিন",
+    "recallHint": "ফিরাতে ট্যাপ করুন",
+    "ghostChallenge": "ঘোস্ট",
+    "ghostReplay": "রিপ্লে",
+    "ghostDismiss": "বন্ধ",
+    "ghostBeat": "ঘোস্ট পরাজিত",
+    "ghostTie": "সমান",
+    "ghostLose": "কম শটে চেষ্টা করুন",
+    "holeInOne": "হোল-ইন-ওয়ান",
+    "sunkTitle": "সফল!",
+    "dailyDoneTitle": "দৈনিক ৩ সম্পন্ন",
+    "totalStrokes": "মোট",
+    "bestDaily": "আজ সেরা",
+    "replayHole": "আবার",
+    "playPractice": "অনুশীলন",
+    "shareDaily": "শেয়ার",
+    "shotUnit": "শট",
+    "crashHint": "গ্রহে ধাক্কা",
+    "oobHint": "কক্ষপথের বাইরে",
+    "timeoutHint": "সময় শেষ",
+    "dailyBadge": "দৈনিক",
+    "practiceBadge": "অনুশীলন",
+    "soundToggle": "শব্দ",
+    "copiedHole": "হোল লিংক কপি হয়েছে (ঘোস্টসহ শেয়ার করতে শেষ করুন)",
+    "copiedDaily": "দৈনিক ৩ হোলের স্কোরকার্ড কপি হয়েছে",
+    "shareDailyReport": "দৈনিক স্কোর শেয়ার করুন",
+    "finishHoleFirst": "পরের হোলে যেতে আগে এটি সম্পূর্ণ করুন",
+    "cancelAimHint": "বাতিল করতে বৃত্তের ভেতর ছাড়ুন",
+    "undo": "পূর্বাবস্থায় ফিরুন",
+    "resetDone": "হোল রিসেট হয়েছে",
+    "dailyResetDone": "নতুন দৈনিক ৩-হোল রাউন্ড শুরু হয়েছে",
+    "shortcutsHint": "কী: R পুনরায় · N পরবর্তী · M মিউট · Esc বাতিল"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "pastTitle": "Riwayat versi",
+    "pastCurrent": "Versi saat ini",
+    "pastHint": "Buka versi tetap di tab baru dengan pengaturan terpisah atau unduh file HTML. Versi saat ini tidak berubah.",
+    "openPast": "Buka",
+    "savePast": "Unduh",
+    "pastAll": "Tampilkan semua versi",
+    "pastLoading": "Memuat…",
+    "pastEmpty": "Belum ada versi sebelumnya.",
+    "pastUnavailable": "Periksa koneksi internet dan buka kembali riwayat versi.",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
+    "updates": "Untuk memperbarui aplikasi terinstal, pilih “Periksa dan instal pembaruan”. Versi baru berlaku saat aplikasi dibuka kembali.",
+    "downloadHelp": "Simpan versi saat ini sebagai HTML luring. Unduhan tidak memperbarui aplikasi terinstal. Unduh kembali setelah memperbarui aplikasi.",
+    "fixedVersion": "File HTML tidak diperbarui otomatis meskipun terhubung ke internet. Unduh lagi untuk mendapatkan versi yang lebih baru.",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "clear": "Hapus",
+    "checkUpdate": "Periksa dan instal pembaruan",
+    "checking": "Memeriksa…",
+    "latest": "Versi sudah terbaru.",
+    "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "howToTitle": "Cara bermain",
+    "howToPlay": "Tarik ke belakang untuk membidik lalu lepaskan. Manfaatkan gravitasi planet untuk masuk ke lubang cacing.",
+    "modeDaily": "Harian 3",
+    "modePractice": "Latihan",
+    "strokesLabel": "Pukulan",
+    "parLabel": "Par",
+    "holeLabel": "Hole",
+    "mute": "Bisukan",
+    "unmute": "Suara nyala",
+    "resetHole": "Ulangi",
+    "nextHole": "Lanjut",
+    "share": "Bagikan",
+    "copied": "Tautan hantu disalin",
+    "copyFailed": "Salin tautan dari bilah alamat",
+    "aimHint": "Tarik untuk membidik · Lepas",
+    "recallHint": "Ketuk untuk kembali",
+    "ghostChallenge": "Hantu",
+    "ghostReplay": "Putar",
+    "ghostDismiss": "Tutup",
+    "ghostBeat": "Hantu dikalahkan",
+    "ghostTie": "Seri",
+    "ghostLose": "Coba lebih sedikit",
+    "holeInOne": "Hole-in-One",
+    "sunkTitle": "Masuk!",
+    "dailyDoneTitle": "Harian 3 selesai",
+    "totalStrokes": "Total",
+    "bestDaily": "Terbaik hari ini",
+    "replayHole": "Main lagi",
+    "playPractice": "Latihan",
+    "shareDaily": "Bagikan",
+    "shotUnit": "pukulan",
+    "crashHint": "Tabrakan planet",
+    "oobHint": "Keluar orbit",
+    "timeoutHint": "Waktu habis",
+    "dailyBadge": "Harian",
+    "practiceBadge": "Latihan",
+    "soundToggle": "Suara",
+    "copiedHole": "Tautan hole disalin (masukkan bola untuk hantu)",
+    "copiedDaily": "Kartu skor 3 hole harian disalin",
+    "shareDailyReport": "Bagikan skor harian",
+    "finishHoleFirst": "Selesaikan hole ini sebelum lanjut",
+    "cancelAimHint": "Lepas di dalam lingkaran untuk batal",
+    "undo": "Urungkan",
+    "resetDone": "Hole direset",
+    "dailyResetDone": "Ronde harian baru dimulai",
+    "shortcutsHint": "Tombol: R ulang · N lanjut · M bisu · Esc batal"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "clear": "Xóa",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "howToTitle": "Cách chơi",
+    "howToPlay": "Kéo lùi để ngắm rồi thả để phóng. Mượn lực hấp dẫn của các hành tinh để đưa bóng vào lỗ sâu.",
+    "modeDaily": "Ngày 3",
+    "modePractice": "Luyện tập",
+    "strokesLabel": "Gậy",
+    "parLabel": "Par",
+    "holeLabel": "Hố",
+    "mute": "Tắt tiếng",
+    "unmute": "Bật tiếng",
+    "resetHole": "Chơi lại",
+    "nextHole": "Tiếp",
+    "share": "Chia sẻ",
+    "copied": "Đã chép liên kết bóng ma",
+    "copyFailed": "Chép liên kết trên thanh địa chỉ",
+    "aimHint": "Kéo để ngắm · Thả để phóng",
+    "recallHint": "Chạm để thu hồi",
+    "ghostChallenge": "Bóng ma",
+    "ghostReplay": "Phát lại",
+    "ghostDismiss": "Ẩn",
+    "ghostBeat": "Vượt bóng ma",
+    "ghostTie": "Hòa",
+    "ghostLose": "Thử ít gậy hơn",
+    "holeInOne": "Một gậy vào hố",
+    "sunkTitle": "Vào hố!",
+    "dailyDoneTitle": "Hoàn thành 3 hố",
+    "totalStrokes": "Tổng",
+    "bestDaily": "Tốt nhất hôm nay",
+    "replayHole": "Chơi lại",
+    "playPractice": "Luyện tập",
+    "shareDaily": "Chia sẻ",
+    "shotUnit": "gậy",
+    "crashHint": "Va vào hành tinh",
+    "oobHint": "Rời quỹ đạo",
+    "timeoutHint": "Hết giờ",
+    "dailyBadge": "Ngày",
+    "practiceBadge": "Luyện",
+    "soundToggle": "Âm thanh",
+    "copiedHole": "Đã chép liên kết hố (vào hố để kèm bóng ma)",
+    "copiedDaily": "Đã chép bảng điểm 3 hố hằng ngày",
+    "shareDailyReport": "Chia sẻ kết quả ngày",
+    "finishHoleFirst": "Hãy hoàn thành hố này trước khi đi tiếp",
+    "cancelAimHint": "Thả trong vòng tròn để hủy",
+    "undo": "Hoàn tác",
+    "resetDone": "Đã đặt lại hố",
+    "dailyResetDone": "Đã bắt đầu lượt 3 hố mới",
+    "shortcutsHint": "Phím: R thử lại · N tiếp · M tắt tiếng · Esc hủy"
+  },
+  "th": {
+    "name": "ไทย",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "howToTitle": "วิธีเล่น",
+    "howToPlay": "ดึงถอยหลังเพื่อเล็งแล้วปล่อย ใช้แรงโน้มถ่วงของดาวเคราะห์เหวี่ยงลูกเข้าสู่รูหนอน",
+    "modeDaily": "รายวัน 3",
+    "modePractice": "ฝึกซ้อม",
+    "strokesLabel": "สโตรก",
+    "parLabel": "พาร์",
+    "holeLabel": "หลุม",
+    "mute": "ปิดเสียง",
+    "unmute": "เปิดเสียง",
+    "resetHole": "เริ่มใหม่",
+    "nextHole": "ถัดไป",
+    "share": "แชร์",
+    "copied": "คัดลอกลิงก์โกสต์แล้ว",
+    "copyFailed": "คัดลอกลิงก์จากแถบที่อยู่",
+    "aimHint": "ดึงเพื่อเล็ง · ปล่อยเพื่อยิง",
+    "recallHint": "แตะเพื่อเรียกกลับ",
+    "ghostChallenge": "โกสต์",
+    "ghostReplay": "เล่นซ้ำ",
+    "ghostDismiss": "ซ่อน",
+    "ghostBeat": "ชนะโกสต์",
+    "ghostTie": "เสมอ",
+    "ghostLose": "ลองลดจำนวนสโตรก",
+    "holeInOne": "โฮลอินวัน",
+    "sunkTitle": "ลงหลุม!",
+    "dailyDoneTitle": "ครบ 3 หลุมรายวัน",
+    "totalStrokes": "รวม",
+    "bestDaily": "ดีที่สุดวันนี้",
+    "replayHole": "เล่นอีกครั้ง",
+    "playPractice": "ฝึกซ้อม",
+    "shareDaily": "แชร์",
+    "shotUnit": "ครั้ง",
+    "crashHint": "ชนดาวเคราะห์",
+    "oobHint": "ออกนอกวงโคจร",
+    "timeoutHint": "หมดเวลา",
+    "dailyBadge": "รายวัน",
+    "practiceBadge": "ฝึกซ้อม",
+    "soundToggle": "เสียง",
+    "copiedHole": "คัดลอกลิงก์หลุมแล้ว (ลงหลุมเพื่อแนบเงา)",
+    "copiedDaily": "คัดลอกผลคะแนน 3 หลุมรายวันแล้ว",
+    "shareDailyReport": "แชร์ผลรายวัน",
+    "finishHoleFirst": "เล่นหลุมนี้ให้จบก่อนไปหลุมถัดไป",
+    "cancelAimHint": "ปล่อยในวงกลมเพื่อยกเลิก",
+    "undo": "เลิกทำ",
+    "resetDone": "รีเซ็ตหลุมแล้ว",
+    "dailyResetDone": "เริ่มรอบรายวัน 3 หลุมใหม่แล้ว",
+    "shortcutsHint": "ปุ่มลัด: R เริ่มใหม่ · N ถัดไป · M ปิดเสียง · Esc ยกเลิก"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+(function (global) {
+  const WORLD = Object.freeze({
+    W: 400,
+    H: 540,
+    BALL_R: 6.5,
+    GOAL_R: 16.5,
+    GOAL_WELL_R: 50,
+    GOAL_WELL_MU: 950000,
+    DT: 1 / 240,
+    MAX_TIME: 9.0,
+    OOB_MARGIN: 84,
+    MIN_DRAG: 14,
+    MAX_DRAG: 132,
+    MIN_SPEED: 165,
+    MAX_SPEED: 500,
+    PREVIEW_TIME: 1.55,
+    PREVIEW_STEP: 8,
+    MAX_GHOST_STROKES: 99,
+    PLANET_PALETTES: [
+      { id: 'slate', base: '#607f99', hi: '#a3c1d9', shade: '#243547', ring: 'rgba(130, 172, 206, 0.22)' },
+      { id: 'terra', base: '#a67058', hi: '#d9a48a', shade: '#3f261e', ring: 'rgba(208, 146, 118, 0.20)' },
+      { id: 'ochre', base: '#a89668', hi: '#dbcb9e', shade: '#3d3623', ring: 'rgba(212, 192, 138, 0.20)' },
+      { id: 'basalt', base: '#6f788a', hi: '#abb4c4', shade: '#282d38', ring: 'rgba(155, 166, 188, 0.19)' }
+    ]
+  });
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function next() {
+      a = (a + 0x6D2B79F5) >>> 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function hashSeed(input) {
+    const str = String(input);
+    let h = 2166136261 >>> 0;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) || 0x9E3779B9;
+  }
+
+  function getDailyDateKey(date) {
+    const d = date instanceof Date ? date : new Date();
+    const y = String(d.getUTCFullYear()).padStart(4, '0');
+    const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(d.getUTCDate()).padStart(2, '0');
+    return y + m + day;
+  }
+
+  function formatDailyDate(dateKey) {
+    const s = String(dateKey);
+    if (!/^\d{8}$/.test(s)) return s;
+    return s.slice(0, 4) + '-' + s.slice(4, 6) + '-' + s.slice(6, 8);
+  }
+
+  function speedFromDrag(dist) {
+    if (dist < WORLD.MIN_DRAG) return 0;
+    const clamped = Math.min(WORLD.MAX_DRAG, Math.max(WORLD.MIN_DRAG, dist));
+    const ratio = (clamped - WORLD.MIN_DRAG) / (WORLD.MAX_DRAG - WORLD.MIN_DRAG);
+    return WORLD.MIN_SPEED + ratio * (WORLD.MAX_SPEED - WORLD.MIN_SPEED);
+  }
+
+  function dragFromSpeed(speed) {
+    if (speed <= 0) return 0;
+    const ratio = Math.min(1, Math.max(0, (speed - WORLD.MIN_SPEED) / (WORLD.MAX_SPEED - WORLD.MIN_SPEED)));
+    return WORLD.MIN_DRAG + ratio * (WORLD.MAX_DRAG - WORLD.MIN_DRAG);
+  }
+
+  function computeAccel(x, y, planets, goal) {
+    let ax = 0;
+    let ay = 0;
+    let maxProx = 0;
+
+    for (let i = 0; i < planets.length; i++) {
+      const p = planets[i];
+      const dx = p.x - x;
+      const dy = p.y - y;
+      const d2 = dx * dx + dy * dy;
+      const d = Math.sqrt(d2);
+      const safeD = Math.max(d, p.r * 0.6);
+      const invD3 = 1 / (safeD * safeD * safeD);
+      ax += p.mu * dx * invD3;
+      ay += p.mu * dy * invD3;
+
+      const halo = p.r * 3.1;
+      if (d < halo) {
+        const prox = Math.max(0, 1 - (d - p.r) / (halo - p.r));
+        if (prox > maxProx) maxProx = prox;
+      }
+    }
+
+    if (goal) {
+      const gdx = goal.x - x;
+      const gdy = goal.y - y;
+      const gd2 = gdx * gdx + gdy * gdy;
+      if (gd2 < WORLD.GOAL_WELL_R * WORLD.GOAL_WELL_R && gd2 > 1) {
+        const gd = Math.sqrt(gd2);
+        const falloff = 1 - gd / WORLD.GOAL_WELL_R;
+        const mag = (WORLD.GOAL_WELL_MU * falloff) / Math.max(gd2, 400);
+        ax += (gdx / gd) * mag;
+        ay += (gdy / gd) * mag;
+      }
+    }
+
+    return { ax, ay, maxProx };
+  }
+
+  function simulateStep(state, planets, goal, dt) {
+    const halfDt = dt * 0.5;
+    const vxHalf = state.vx + state.ax * halfDt;
+    const vyHalf = state.vy + state.ay * halfDt;
+    const nx = state.x + vxHalf * dt;
+    const ny = state.y + vyHalf * dt;
+    const next = computeAccel(nx, ny, planets, goal);
+    state.x = nx;
+    state.y = ny;
+    state.vx = vxHalf + next.ax * halfDt;
+    state.vy = vyHalf + next.ay * halfDt;
+    state.ax = next.ax;
+    state.ay = next.ay;
+    state.prox = next.maxProx;
+    state.t += dt;
+  }
+
+  function checkTerminal(state, planets, goal) {
+    const gdx = state.x - goal.x;
+    const gdy = state.y - goal.y;
+    if (gdx * gdx + gdy * gdy <= (WORLD.GOAL_R + WORLD.BALL_R * 0.35) * (WORLD.GOAL_R + WORLD.BALL_R * 0.35)) {
+      return { status: 'sink', planetIndex: -1 };
+    }
+    for (let i = 0; i < planets.length; i++) {
+      const p = planets[i];
+      const dx = state.x - p.x;
+      const dy = state.y - p.y;
+      const hitR = p.r + WORLD.BALL_R;
+      if (dx * dx + dy * dy <= hitR * hitR) {
+        return { status: 'crash', planetIndex: i };
+      }
+    }
+    if (
+      state.x < -WORLD.OOB_MARGIN ||
+      state.x > WORLD.W + WORLD.OOB_MARGIN ||
+      state.y < -WORLD.OOB_MARGIN ||
+      state.y > WORLD.H + WORLD.OOB_MARGIN
+    ) {
+      return { status: 'oob', planetIndex: -1 };
+    }
+    if (state.t >= WORLD.MAX_TIME) {
+      return { status: 'timeout', planetIndex: -1 };
+    }
+    return null;
+  }
+
+  function simulateTrajectory(level, angle, speed, opts) {
+    const options = opts || {};
+    const dt = options.dt || WORLD.DT;
+    const maxTime = options.maxTime || WORLD.MAX_TIME;
+    const sampleEvery = options.sampleEvery || 3;
+    const recordPoints = options.recordPoints !== false;
+
+    const initAcc = computeAccel(level.tee.x, level.tee.y, level.planets, level.goal);
+    const state = {
+      x: level.tee.x,
+      y: level.tee.y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      ax: initAcc.ax,
+      ay: initAcc.ay,
+      prox: initAcc.maxProx,
+      t: 0
+    };
+
+    const points = recordPoints ? [{ x: state.x, y: state.y, t: 0, prox: state.prox }] : null;
+    const maxSteps = Math.round(maxTime / dt);
+    let minGoalDist = Math.hypot(state.x - level.goal.x, state.y - level.goal.y);
+    let maxDeflection = 0;
+    let peakProx = 0;
+    let planetHits = -1;
+    let status = 'timeout';
+
+    const dirX = Math.cos(angle);
+    const dirY = Math.sin(angle);
+
+    for (let step = 1; step <= maxSteps; step++) {
+      simulateStep(state, level.planets, level.goal, dt);
+
+      const gd = Math.hypot(state.x - level.goal.x, state.y - level.goal.y);
+      if (gd < minGoalDist) minGoalDist = gd;
+      if (state.prox > peakProx) peakProx = state.prox;
+
+      // Measure perpendicular curve away from initial straight ray
+      const rx = state.x - level.tee.x;
+      const ry = state.y - level.tee.y;
+      const proj = rx * dirX + ry * dirY;
+      if (proj > 0) {
+        const perp = Math.abs(-rx * dirY + ry * dirX);
+        if (perp > maxDeflection) maxDeflection = perp;
+      }
+
+      const term = checkTerminal(state, level.planets, level.goal);
+      if (recordPoints && (step % sampleEvery === 0 || term)) {
+        points.push({ x: state.x, y: state.y, t: state.t, prox: state.prox });
+      }
+      if (term) {
+        status = term.status;
+        planetHits = term.planetIndex;
+        break;
+      }
+    }
+
+    return {
+      status,
+      time: state.t,
+      planetIndex: planetHits,
+      minGoalDist,
+      maxDeflection,
+      peakProx,
+      endX: state.x,
+      endY: state.y,
+      points
+    };
+  }
+
+  function predictAimPoints(level, angle, speed) {
+    const out = [];
+    if (!speed || speed < WORLD.MIN_SPEED * 0.5) return out;
+    const res = simulateTrajectory(level, angle, speed, {
+      maxTime: WORLD.PREVIEW_TIME,
+      sampleEvery: WORLD.PREVIEW_STEP,
+      recordPoints: true
+    });
+    return {
+      points: res.points,
+      status: res.status
+    };
+  }
+
+  function segDist(px, py, ax, ay, bx, by) {
+    const abx = bx - ax;
+    const aby = by - ay;
+    const len2 = abx * abx + aby * aby;
+    if (len2 === 0) return Math.hypot(px - ax, py - ay);
+    const t = Math.max(0, Math.min(1, ((px - ax) * abx + (py - ay) * aby) / len2));
+    return Math.hypot(px - (ax + abx * t), py - (ay + aby * t));
+  }
+
+  function findSolvableShot(level, requireBend) {
+    // Sweep upper hemisphere angles (plus side wrap angles) & speeds deterministically.
+    const baseAngle = Math.atan2(level.goal.y - level.tee.y, level.goal.x - level.tee.x);
+    const speeds = [245, 295, 345, 395, 445, 485];
+    const coarseSteps = 44;
+    let best = null;
+
+    for (let si = 0; si < speeds.length; si++) {
+      const speed = speeds[si];
+      for (let ai = 0; ai < coarseSteps; ai++) {
+        const offset = ((ai / (coarseSteps - 1)) - 0.5) * 2.45;
+        const angle = baseAngle + offset;
+        const res = simulateTrajectory(level, angle, speed, {
+          dt: 1 / 120,
+          maxTime: 5.5,
+          recordPoints: false
+        });
+        if (res.status === 'sink' && (!requireBend || res.maxDeflection >= 28)) {
+          // Verify against exact full-precision integrator
+          const verified = simulateTrajectory(level, angle, speed, {
+            dt: WORLD.DT,
+            maxTime: 6.5,
+            recordPoints: false
+          });
+          if (verified.status === 'sink' && (!requireBend || verified.maxDeflection >= 28)) {
+            return { angle, speed, deflection: verified.maxDeflection, time: verified.time };
+          }
+        }
+        if (res.status !== 'crash' && (!best || res.minGoalDist < best.minGoalDist)) {
+          best = { angle, speed, minGoalDist: res.minGoalDist };
+        }
+      }
+    }
+
+    // Local refinement around the closest miss
+    if (best && best.minGoalDist < 78) {
+      for (let dSpeed = -35; dSpeed <= 35; dSpeed += 17.5) {
+        const speed = Math.max(WORLD.MIN_SPEED, Math.min(WORLD.MAX_SPEED, best.speed + dSpeed));
+        for (let da = -0.18; da <= 0.18; da += 0.025) {
+          const angle = best.angle + da;
+          const verified = simulateTrajectory(level, angle, speed, {
+            dt: WORLD.DT,
+            maxTime: 6.5,
+            recordPoints: false
+          });
+          if (verified.status === 'sink' && (!requireBend || verified.maxDeflection >= 24)) {
+            return { angle, speed, deflection: verified.maxDeflection, time: verified.time };
+          }
+        }
+      }
+    }
+
+    return null;
+  }
+
+  function buildFallbackHole(planetCount, id, holeIndex, isDaily, seedNum) {
+    const presets = [
+      {
+        tee: { x: 120, y: 462 },
+        goal: { x: 282, y: 92 },
+        planets: [
+          { x: 222, y: 312, r: 29, mu: 4200000, palette: 0, rings: true },
+          { x: 132, y: 185, r: 24, mu: 2850000, palette: 1, rings: false }
+        ],
+        par: 2
+      },
+      {
+        tee: { x: 278, y: 464 },
+        goal: { x: 112, y: 94 },
+        planets: [
+          { x: 186, y: 326, r: 28, mu: 3800000, palette: 2, rings: true },
+          { x: 284, y: 215, r: 23, mu: 2600000, palette: 0, rings: false },
+          { x: 116, y: 212, r: 21, mu: 2200000, palette: 1, rings: false }
+        ],
+        par: 3
+      },
+      {
+        tee: { x: 196, y: 468 },
+        goal: { x: 204, y: 88 },
+        planets: [
+          { x: 198, y: 300, r: 30, mu: 4600000, palette: 1, rings: true },
+          { x: 100, y: 200, r: 22, mu: 2400000, palette: 3, rings: false },
+          { x: 302, y: 212, r: 23, mu: 2600000, palette: 0, rings: false },
+          { x: 246, y: 142, r: 17, mu: 1500000, palette: 2, rings: false }
+        ],
+        par: 3
+      }
+    ];
+    const p = presets[Math.max(0, Math.min(presets.length - 1, planetCount - 2))];
+    const level = {
+      id,
+      holeIndex,
+      isDaily,
+      seed: seedNum >>> 0,
+      tee: { ...p.tee },
+      goal: { ...p.goal },
+      planets: p.planets.map(pl => ({ ...pl })),
+      par: p.par
+    };
+    level.verifiedShot = findSolvableShot(level, false);
+    return level;
+  }
+
+  function generateHole(seedInput, holeIndex, isDaily) {
+    const seedNum = (typeof seedInput === 'number' ? seedInput : hashSeed(seedInput)) >>> 0;
+    const rng = mulberry32(seedNum ^ Math.imul(holeIndex + 1, 0x9E3779B1));
+    const planetCount = isDaily
+      ? [2, 3, Math.min(4, 3 + (seedNum % 2))][holeIndex % 3]
+      : 2 + (Math.floor(rng() * 3)); // 2, 3, or 4 planets
+    const par = planetCount <= 2 ? 2 : 3;
+    const requireBend = planetCount >= 2;
+    const id = (isDaily ? 'd' : 'p') + '-' + seedNum.toString(36) + '-' + holeIndex;
+
+    const MAX_ATTEMPTS = 56;
+    for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
+      const tee = {
+        x: Math.round(78 + rng() * (WORLD.W - 156)),
+        y: Math.round(434 + rng() * 44)
+      };
+      const goal = {
+        x: Math.round(78 + rng() * (WORLD.W - 156)),
+        y: Math.round(74 + rng() * 52)
+      };
+
+      // Avoid degenerate vertical line alignment only on hole 0 unless blocked nicely
+      const planets = [];
+      let failed = false;
+      const paletteOffset = Math.floor(rng() * WORLD.PLANET_PALETTES.length);
+
+      for (let i = 0; i < planetCount; i++) {
+        let placed = false;
+        for (let tries = 0; tries < 45; tries++) {
+          const r = Math.round(18 + rng() * 14);
+          const x = Math.round(r + 30 + rng() * (WORLD.W - (r + 30) * 2));
+          const y = Math.round(150 + rng() * 235);
+          if (Math.hypot(x - tee.x, y - tee.y) < r + 76) continue;
+          if (Math.hypot(x - goal.x, y - goal.y) < r + 72) continue;
+
+          // Keep a clean sightline clearance slightly relaxed so slingshots stay fun,
+          // and keep planets well-separated from each other.
+          let overlap = false;
+          for (let j = 0; j < planets.length; j++) {
+            const other = planets[j];
+            if (Math.hypot(x - other.x, y - other.y) < r + other.r + 56) {
+              overlap = true;
+              break;
+            }
+          }
+          if (overlap) continue;
+
+          const density = 3900 + rng() * 2100;
+          planets.push({
+            x,
+            y,
+            r,
+            mu: Math.round(density * r * r),
+            palette: (paletteOffset + i) % WORLD.PLANET_PALETTES.length,
+            rings: i === 0 && r >= 24 && rng() > 0.35
+          });
+          placed = true;
+          break;
+        }
+        if (!placed) {
+          failed = true;
+          break;
+        }
+      }
+      if (failed) continue;
+
+      // Ensure at least one planet sits reasonably close to the tee-goal corridor so gravity matters
+      let corridorCount = 0;
+      for (let i = 0; i < planets.length; i++) {
+        const d = segDist(planets[i].x, planets[i].y, tee.x, tee.y, goal.x, goal.y);
+        if (d < planets[i].r + 115) corridorCount++;
+      }
+      if (corridorCount === 0) continue;
+
+      // Guarantee direct line is NOT trivially empty if 3+ planets, or accept strong deflection
+      const level = {
+        id,
+        holeIndex,
+        isDaily: Boolean(isDaily),
+        seed: seedNum,
+        tee,
+        goal,
+        planets,
+        par
+      };
+
+      const shot = findSolvableShot(level, requireBend);
+      if (shot) {
+        level.verifiedShot = shot;
+        return level;
+      }
+    }
+
+    return buildFallbackHole(planetCount, id, holeIndex, Boolean(isDaily), seedNum);
+  }
+
+  function generateDailyCourse(dateKey) {
+    const key = dateKey || getDailyDateKey();
+    const baseSeed = hashSeed('orbit-golf-daily:' + key);
+    return [0, 1, 2].map(idx => generateHole(baseSeed, idx, true));
+  }
+
+  function generatePracticeHole(seedNum) {
+    const clean = (Number(seedNum) >>> 0) || 1;
+    return generateHole(clean, 0, false);
+  }
+
+  function encodeChallenge(data) {
+    if (!data || !Number.isFinite(data.angle) || !Number.isFinite(data.speed)) return '';
+    const mode = data.isDaily ? 'd' : 'p';
+    const seedStr = data.isDaily
+      ? String(data.dateKey || getDailyDateKey())
+      : (Number(data.seed) >>> 0).toString(36);
+    const hole = Math.max(0, Math.min(2, Math.floor(data.holeIndex || 0)));
+    const strokes = Math.max(1, Math.min(WORLD.MAX_GHOST_STROKES, Math.floor(data.strokes || 1)));
+    const normAngle = ((data.angle % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
+    const aInt = Math.round(normAngle * 10000);
+    const sInt = Math.round(Math.max(WORLD.MIN_SPEED, Math.min(WORLD.MAX_SPEED, data.speed)) * 100);
+    return 'g=1.' + mode + '.' + seedStr + '.' + hole + '.' + strokes.toString(36) + '.' + aInt.toString(36) + '.' + sInt.toString(36);
+  }
+
+  function decodeChallenge(hash) {
+    if (typeof hash !== 'string') return null;
+    const raw = hash.startsWith('#') ? hash.slice(1) : hash;
+    const match = raw.match(/(?:^|&)g=1\.([dp])\.([a-z0-9]{1,12})\.([0-2])\.([a-z0-9]{1,3})\.([a-z0-9]{1,6})\.([a-z0-9]{1,6})(?:&|$)/i);
+    if (!match) return null;
+
+    const mode = match[1].toLowerCase();
+    const isDaily = mode === 'd';
+    const seedRaw = match[2].toLowerCase();
+    if (isDaily && !/^\d{8}$/.test(seedRaw)) return null;
+
+    const holeIndex = Number(match[3]);
+    const strokes = parseInt(match[4], 36);
+    const aInt = parseInt(match[5], 36);
+    const sInt = parseInt(match[6], 36);
+    if (!Number.isInteger(strokes) || strokes < 1 || strokes > WORLD.MAX_GHOST_STROKES) return null;
+    if (!Number.isFinite(aInt) || aInt < 0 || aInt > 63000) return null;
+    if (!Number.isFinite(sInt)) return null;
+
+    const angle = aInt / 10000;
+    const speed = sInt / 100;
+    if (speed < WORLD.MIN_SPEED - 5 || speed > WORLD.MAX_SPEED + 5) return null;
+
+    if (isDaily) {
+      return {
+        isDaily: true,
+        dateKey: seedRaw,
+        seed: hashSeed('orbit-golf-daily:' + seedRaw),
+        holeIndex,
+        strokes,
+        angle,
+        speed: Math.max(WORLD.MIN_SPEED, Math.min(WORLD.MAX_SPEED, speed))
+      };
+    }
+
+    const seed = parseInt(seedRaw, 36) >>> 0;
+    if (!seed) return null;
+    return {
+      isDaily: false,
+      dateKey: null,
+      seed,
+      holeIndex: 0,
+      strokes,
+      angle,
+      speed: Math.max(WORLD.MIN_SPEED, Math.min(WORLD.MAX_SPEED, speed))
+    };
+  }
+
+  function encodeHoleSeed(data) {
+    if (!data) return '';
+    const mode = data.isDaily ? 'd' : 'p';
+    if (data.isDaily) {
+      const dateStr = String(data.dateKey || getDailyDateKey());
+      if (!/^\d{8}$/.test(dateStr)) return '';
+      const hole = Math.max(0, Math.min(2, Math.floor(data.holeIndex || 0)));
+      return 's=1.d.' + dateStr + '.' + hole;
+    }
+    const seed = (Number(data.seed) >>> 0);
+    if (!seed) return '';
+    return 's=1.p.' + seed.toString(36);
+  }
+
+  function decodeHoleSeed(hash) {
+    if (typeof hash !== 'string') return null;
+    const raw = hash.startsWith('#') ? hash.slice(1) : hash;
+    const dailyMatch = raw.match(/(?:^|&)s=1\.d\.(\d{8})\.([0-2])(?:&|$)/i);
+    if (dailyMatch) {
+      const dateKey = dailyMatch[1];
+      return {
+        isDaily: true,
+        dateKey,
+        seed: hashSeed('orbit-golf-daily:' + dateKey),
+        holeIndex: Number(dailyMatch[2])
+      };
+    }
+    const pracMatch = raw.match(/(?:^|&)s=1\.p\.([a-z0-9]{1,12})(?:&|$)/i);
+    if (pracMatch) {
+      const seed = parseInt(pracMatch[1].toLowerCase(), 36) >>> 0;
+      if (!seed) return null;
+      return {
+        isDaily: false,
+        dateKey: null,
+        seed,
+        holeIndex: 0
+      };
+    }
+    return null;
+  }
+
+  const api = {
+    WORLD,
+    mulberry32,
+    hashSeed,
+    getDailyDateKey,
+    formatDailyDate,
+    speedFromDrag,
+    dragFromSpeed,
+    computeAccel,
+    simulateStep,
+    checkTerminal,
+    simulateTrajectory,
+    predictAimPoints,
+    findSolvableShot,
+    generateHole,
+    generateDailyCourse,
+    generatePracticeHole,
+    encodeChallenge,
+    decodeChallenge,
+    encodeHoleSeed,
+    decodeHoleSeed
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  } else {
+    global.OrbitPhysics = api;
+  }
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+'use strict';
+
+(function (global) {
+  function createAudioEngine(initialMuted) {
+    let ctx = null;
+    let muted = Boolean(initialMuted);
+    let aimOsc = null;
+    let aimGain = null;
+    let proxOsc = null;
+    let proxGain = null;
+    let proxFilter = null;
+
+    function ensureContext() {
+      if (muted) return null;
+      if (!ctx) {
+        const Ctor = global.AudioContext || global.webkitAudioContext;
+        if (!Ctor) return null;
+        try {
+          ctx = new Ctor();
+        } catch {
+          return null;
+        }
+      }
+      if (ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    function unlock() {
+      ensureContext();
+    }
+
+    function setMuted(next) {
+      muted = Boolean(next);
+      if (muted) {
+        stopAim();
+        stopProximity();
+      }
+    }
+
+    function isMuted() {
+      return muted;
+    }
+
+    function updateAim(power01) {
+      if (muted || power01 <= 0.02) {
+        stopAim();
+        return;
+      }
+      const c = ensureContext();
+      if (!c) return;
+      const now = c.currentTime;
+      if (!aimOsc) {
+        aimOsc = c.createOscillator();
+        aimGain = c.createGain();
+        const filter = c.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = 520;
+        aimOsc.type = 'triangle';
+        aimGain.gain.setValueAtTime(0.0001, now);
+        aimOsc.connect(filter);
+        filter.connect(aimGain);
+        aimGain.connect(c.destination);
+        aimOsc.start(now);
+      }
+      const freq = 96 + power01 * 175;
+      const vol = 0.012 + power01 * 0.042;
+      aimOsc.frequency.setTargetAtTime(freq, now, 0.03);
+      aimGain.gain.setTargetAtTime(vol, now, 0.03);
+    }
+
+    function stopAim() {
+      if (!aimOsc || !aimGain || !ctx) {
+        aimOsc = null;
+        aimGain = null;
+        return;
+      }
+      const osc = aimOsc;
+      const g = aimGain;
+      aimOsc = null;
+      aimGain = null;
+      try {
+        const now = ctx.currentTime;
+        g.gain.setTargetAtTime(0.0001, now, 0.025);
+        osc.stop(now + 0.14);
+      } catch {}
+    }
+
+    function playLaunch(power01) {
+      stopAim();
+      if (muted) return;
+      const c = ensureContext();
+      if (!c) return;
+      const now = c.currentTime;
+      const p = Math.max(0, Math.min(1, power01 || 0.5));
+
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(240 + p * 220, now);
+      osc.frequency.exponentialRampToValueAtTime(82, now + 0.22);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.16 + p * 0.08, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.26);
+
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.28);
+
+      // Soft harmonic click
+      const tick = c.createOscillator();
+      const tickGain = c.createGain();
+      tick.type = 'triangle';
+      tick.frequency.setValueAtTime(580 + p * 280, now);
+      tick.frequency.exponentialRampToValueAtTime(210, now + 0.055);
+      tickGain.gain.setValueAtTime(0.06, now);
+      tickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+      tick.connect(tickGain);
+      tickGain.connect(c.destination);
+      tick.start(now);
+      tick.stop(now + 0.07);
+    }
+
+    function updateGravityProx(intensity) {
+      if (muted || intensity <= 0.04) {
+        stopProximity();
+        return;
+      }
+      const c = ensureContext();
+      if (!c) return;
+      const now = c.currentTime;
+      if (!proxOsc) {
+        proxOsc = c.createOscillator();
+        proxFilter = c.createBiquadFilter();
+        proxGain = c.createGain();
+        proxOsc.type = 'sawtooth';
+        proxFilter.type = 'bandpass';
+        proxFilter.Q.value = 3.2;
+        proxGain.gain.setValueAtTime(0.0001, now);
+        proxOsc.connect(proxFilter);
+        proxFilter.connect(proxGain);
+        proxGain.connect(c.destination);
+        proxOsc.start(now);
+      }
+      const clamped = Math.max(0, Math.min(1, intensity));
+      proxOsc.frequency.setTargetAtTime(64 + clamped * 112, now, 0.04);
+      proxFilter.frequency.setTargetAtTime(190 + clamped * 480, now, 0.04);
+      proxGain.gain.setTargetAtTime(clamped * 0.065, now, 0.04);
+    }
+
+    function stopProximity() {
+      if (!proxOsc || !proxGain || !ctx) {
+        proxOsc = null;
+        proxGain = null;
+        proxFilter = null;
+        return;
+      }
+      const osc = proxOsc;
+      const g = proxGain;
+      proxOsc = null;
+      proxGain = null;
+      proxFilter = null;
+      try {
+        const now = ctx.currentTime;
+        g.gain.setTargetAtTime(0.0001, now, 0.035);
+        osc.stop(now + 0.16);
+      } catch {}
+    }
+
+    function playCrash() {
+      stopProximity();
+      if (muted) return;
+      const c = ensureContext();
+      if (!c) return;
+      const now = c.currentTime;
+
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(118, now);
+      osc.frequency.exponentialRampToValueAtTime(36, now + 0.24);
+      gain.gain.setValueAtTime(0.24, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.30);
+
+      // Filtered noise burst for muted planet impact texture
+      const bufSize = Math.floor(c.sampleRate * 0.11);
+      const buf = c.createBuffer(1, bufSize, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / bufSize);
+      }
+      const noise = c.createBufferSource();
+      noise.buffer = buf;
+      const filter = c.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(420, now);
+      filter.frequency.exponentialRampToValueAtTime(90, now + 0.11);
+      const nGain = c.createGain();
+      nGain.gain.setValueAtTime(0.14, now);
+      nGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(c.destination);
+      noise.start(now);
+    }
+
+    function playRecall() {
+      stopProximity();
+      if (muted) return;
+      const c = ensureContext();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(260, now);
+      osc.frequency.exponentialRampToValueAtTime(125, now + 0.2);
+      gain.gain.setValueAtTime(0.055, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+      osc.connect(gain);
+      gain.connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.24);
+    }
+
+    function playSink(isHoleInOne) {
+      stopProximity();
+      if (muted) return;
+      const c = ensureContext();
+      if (!c) return;
+      const now = c.currentTime;
+      const notes = isHoleInOne
+        ? [261.63, 329.63, 392.00, 493.88, 587.33, 783.99]
+        : [261.63, 329.63, 392.00, 493.88];
+
+      notes.forEach((freq, idx) => {
+        const start = now + idx * 0.058;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = idx === 0 ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, start);
+        const peak = idx === 0 ? 0.11 : 0.072;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(peak, start + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + (isHoleInOne ? 1.15 : 0.78));
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(start);
+        osc.stop(start + (isHoleInOne ? 1.2 : 0.85));
+      });
+    }
+
+    return {
+      unlock,
+      setMuted,
+      isMuted,
+      updateAim,
+      stopAim,
+      playLaunch,
+      updateGravityProx,
+      stopProximity,
+      playCrash,
+      playRecall,
+      playSink
+    };
+  }
+
+  global.OrbitAudio = { createAudioEngine };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+'use strict';
+
+// Keep global `count` in sync with active in-progress strokes so site.js guards reloads.
+let count = 0;
+
+(() => {
+  const P = window.OrbitPhysics;
+  const W = P.WORLD;
+  const el = id => document.getElementById(id);
+
+  const LANG_KEY = 'orbit-golf.language';
+  const MUTE_KEY = 'orbit-golf.muted';
+  const DAILY_KEY = 'orbit-golf.daily';
+  const PRACTICE_KEY = 'orbit-golf.practiceSeed';
+
+  const language = el('language');
+  const helpDialog = el('helpDialog');
+  const canvas = el('field');
+  const ctx = canvas.getContext('2d');
+  const resultCard = el('resultCard');
+  const ghostBanner = el('ghostBanner');
+  const arenaHint = el('arenaHint');
+  const toastEl = el('toast');
+
+  function safeGet(key) {
+    try { return localStorage.getItem('archive:orbit-golf:v003:' + key); } catch { return null; }
+  }
+  function safeSet(key, val) {
+    try { localStorage.setItem('archive:orbit-golf:v003:' + key, val); } catch {}
+  }
+  function safeRemove(key) {
+    try { localStorage.removeItem('archive:orbit-golf:v003:' + key); } catch {}
+  }
+
+  let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+  if (!choice) choice = matchLanguage(safeGet(LANG_KEY));
+
+  function currentLang() {
+    return choice || detectLanguage(navigator.languages, navigator.language);
+  }
+  function t(key) {
+    const code = currentLang();
+    return messages[code]?.[key] ?? messages.en[key] ?? key;
+  }
+
+  el('version').textContent = RELEASE + ' · Beta';
+  language.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) {
+    language.add(new Option(text.name, code));
+  }
+
+  const audio = window.OrbitAudio.createAudioEngine(safeGet(MUTE_KEY) === '1');
+  const reducedMotion = Boolean(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  // Game state
+  let mode = 'daily'; // 'daily' | 'practice'
+  let dateKey = P.getDailyDateKey();
+  let dailyLevels = P.generateDailyCourse(dateKey);
+  let dailyIndex = 0;
+  let dailyStrokes = [null, null, null];
+  let dailyBestShots = [null, null, null];
+
+  let practiceSeed = Number(safeGet(PRACTICE_KEY));
+  if (!Number.isInteger(practiceSeed) || practiceSeed < 1) practiceSeed = 104729;
+  let practiceNumber = 1;
+  let practiceLevel = P.generatePracticeHole(practiceSeed);
+
+  let currentLevel = dailyLevels[0];
+  let strokes = 0;
+  let holeCleared = false;
+  let dailyCompleted = false;
+  let phase = 'idle'; // 'idle' | 'aiming' | 'flying' | 'sunk' | 'crashed'
+  let lastShot = null; // { angle, speed, strokes }
+  let winningShot = null; // { angle, speed, strokes }
+  let prevTrail = null;
+  let activeTrail = [];
+  let ball = null;
+  let accumulator = 0;
+  let lastFrameMs = 0;
+  let animTime = 0;
+  let crashEffect = null;
+  let sinkEffect = null;
+  let particles = [];
+  let hasAimedOnce = false;
+
+  // Ghost challenge state
+  let ghostData = null; // decoded challenge object
+  let ghostSim = null;  // precomputed trajectory result
+  let ghostClock = 0;
+  let ghostLooping = false;
+
+  // Aim state
+  let aimPointerId = null;
+  let aimStartX = 0;
+  let aimStartY = 0;
+  let aimAngle = -Math.PI / 2;
+  let aimSpeed = 0;
+  let aimPower01 = 0;
+  let aimPreview = [];
+
+  // Canvas viewport transform
+  let viewW = 400;
+  let viewH = 540;
+  let scale = 1;
+  let offsetX = 0;
+  let offsetY = 0;
+  let stars = [];
+
+  function buildStars(seed) {
+    const rng = P.mulberry32(seed);
+    stars = [];
+    for (let i = 0; i < 82; i++) {
+      stars.push({
+        x: rng(),
+        y: rng(),
+        r: 0.6 + rng() * 1.4,
+        alpha: 0.14 + rng() * 0.44,
+        phase: rng() * Math.PI * 2,
+        speed: 0.5 + rng() * 1.1
+      });
+    }
+  }
+  buildStars(20261225);
+
+  function sanitizeShot(s) {
+    if (!s || typeof s !== 'object') return null;
+    if (!Number.isFinite(s.angle) || !Number.isFinite(s.speed)) return null;
+    const st = Number.isInteger(s.strokes) && s.strokes >= 1 ? s.strokes : 1;
+    return { angle: s.angle, speed: s.speed, strokes: st };
+  }
+
+  function loadDailyRecord(targetDateKey) {
+    const key = targetDateKey || dateKey;
+    try {
+      const raw = safeGet(DAILY_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.dateKey === key && Array.isArray(parsed.strokes) && parsed.strokes.length === 3) {
+        const cleanStrokes = parsed.strokes.map(v => (Number.isInteger(v) && v >= 1 ? v : null));
+        const cleanShots = Array.isArray(parsed.bestShots) && parsed.bestShots.length === 3
+          ? parsed.bestShots.map(sanitizeShot)
+          : [null, null, null];
+        const bestTotal = Number.isInteger(parsed.bestTotal) && parsed.bestTotal >= 3 ? parsed.bestTotal : null;
+        return { dateKey: key, strokes: cleanStrokes, bestShots: cleanShots, bestTotal };
+      }
+    } catch {}
+    return null;
+  }
+
+  function saveDailyProgress(completedTotal) {
+    const prev = loadDailyRecord(dateKey);
+    let bestTotal = prev ? prev.bestTotal : null;
+    if (Number.isInteger(completedTotal) && completedTotal >= 3) {
+      bestTotal = bestTotal === null ? completedTotal : Math.min(bestTotal, completedTotal);
+    }
+    safeSet(DAILY_KEY, JSON.stringify({
+      dateKey,
+      strokes: dailyStrokes.slice(),
+      bestShots: dailyBestShots.map(sanitizeShot),
+      bestTotal
+    }));
+  }
+
+  function hideToast() {
+    clearTimeout(showToast._timer);
+    toastEl.classList.remove('is-open', 'has-action');
+    try {
+      if (toastEl.matches(':popover-open')) toastEl.hidePopover();
+    } catch {}
+  }
+
+  function showToast(text, opts) {
+    const options = opts || {};
+    toastEl.replaceChildren();
+    const msg = document.createElement('span');
+    msg.className = 'toast-msg';
+    msg.textContent = text;
+    toastEl.appendChild(msg);
+
+    if (options.actionLabel && typeof options.onAction === 'function') {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'toast-undo';
+      btn.textContent = options.actionLabel;
+      btn.onclick = () => {
+        hideToast();
+        options.onAction();
+      };
+      toastEl.appendChild(btn);
+      toastEl.classList.add('has-action');
+    } else {
+      toastEl.classList.remove('has-action');
+    }
+
+    try {
+      if (toastEl.matches(':popover-open')) toastEl.hidePopover();
+      toastEl.showPopover();
+    } catch {
+      toastEl.classList.add('is-open');
+    }
+    clearTimeout(showToast._timer);
+    const ms = options.duration || (options.onAction ? 4500 : 1900);
+    showToast._timer = setTimeout(hideToast, ms);
+  }
+
+  function updateMuteUI() {
+    const muted = audio.isMuted();
+    const btn = el('mute');
+    btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    btn.setAttribute('aria-label', t(muted ? 'unmute' : 'mute'));
+    const icon = el('muteIcon');
+    icon.querySelectorAll('.wave').forEach(node => {
+      if (muted) node.setAttribute('hidden', '');
+      else node.removeAttribute('hidden');
+    });
+    const slash = icon.querySelector('.slash');
+    if (muted) slash.removeAttribute('hidden');
+    else slash.setAttribute('hidden', '');
+  }
+
+  function translate() {
+    const code = currentLang();
+    const dict = messages[code];
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    language.options[0].textContent = dict.auto;
+    language.value = choice || 'auto';
+    el('help').setAttribute('aria-label', dict.help);
+    el('close').setAttribute('aria-label', dict.close);
+    el('ghostDismiss').setAttribute('aria-label', dict.ghostDismiss);
+    language.setAttribute('aria-label', dict.language);
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const k = node.dataset.text;
+      if (dict[k]) node.textContent = dict[k];
+    }
+    updateMuteUI();
+    updateHUD();
+    updateGhostBanner();
+    if (!resultCard.hidden) renderResultCard();
+  }
+
+  function syncCount() {
+    count = (holeCleared || dailyCompleted) ? 0 : strokes;
+  }
+
+  function updateHUD() {
+    el('modeDaily').setAttribute('aria-pressed', mode === 'daily' ? 'true' : 'false');
+    el('modePractice').setAttribute('aria-pressed', mode === 'practice' ? 'true' : 'false');
+
+    const progressEl = el('holeProgress');
+    progressEl.replaceChildren();
+    const lbl = document.createElement('span');
+    lbl.className = 'stat-label';
+    lbl.textContent = t('holeLabel');
+    const num = document.createTextNode(mode === 'daily' ? (' ' + (dailyIndex + 1) + '/3') : (' #' + practiceNumber));
+    progressEl.append(lbl, num);
+
+    el('strokesNum').textContent = String(strokes);
+    el('parNum').textContent = String(currentLevel.par);
+
+    const nextBlocked = mode === 'daily' && !Number.isInteger(dailyStrokes[dailyIndex]);
+    el('nextHole').setAttribute('aria-disabled', nextBlocked ? 'true' : 'false');
+
+    if (phase === 'aiming' && aimSpeed < W.MIN_SPEED) {
+      arenaHint.textContent = t('cancelAimHint');
+      arenaHint.classList.remove('is-hidden');
+    } else if (phase === 'flying') {
+      arenaHint.textContent = t('recallHint');
+      arenaHint.classList.remove('is-hidden');
+    } else if (!hasAimedOnce && !holeCleared && !dailyCompleted) {
+      arenaHint.textContent = t('aimHint');
+      arenaHint.classList.remove('is-hidden');
+    } else {
+      arenaHint.classList.add('is-hidden');
+    }
+  }
+
+  function updateGhostBanner() {
+    if (!ghostData) {
+      ghostBanner.hidden = true;
+      return;
+    }
+    ghostBanner.hidden = false;
+    el('ghostLabel').textContent = t('ghostChallenge') + ' · ' + ghostData.strokes + ' ' + t('shotUnit');
+  }
+
+  function clearChallengeHash() {
+    if (location.protocol !== 'file:' && /(?:^|[#&])[gs]=1\./i.test(location.hash)) {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+    }
+  }
+
+  function resetBallToTee(clearPrevTrail) {
+    audio.stopAim();
+    audio.stopProximity();
+    const acc = P.computeAccel(currentLevel.tee.x, currentLevel.tee.y, currentLevel.planets, currentLevel.goal);
+    ball = {
+      x: currentLevel.tee.x,
+      y: currentLevel.tee.y,
+      vx: 0,
+      vy: 0,
+      ax: acc.ax,
+      ay: acc.ay,
+      prox: 0,
+      t: 0
+    };
+    activeTrail = [];
+    accumulator = 0;
+    if (clearPrevTrail) prevTrail = null;
+    if (phase !== 'sunk') {
+      phase = 'idle';
+      if (ghostData && ghostSim) ghostLooping = true;
+    }
+    aimPointerId = null;
+    aimPreview = [];
+    aimSpeed = 0;
+    aimPower01 = 0;
+    updateHUD();
+  }
+
+  function startHole(level, opts) {
+    const keepGhost = Boolean(opts && opts.keepGhost);
+    const keepHash = Boolean(opts && opts.keepHash);
+    currentLevel = level;
+    strokes = 0;
+    holeCleared = false;
+    dailyCompleted = false;
+    lastShot = null;
+    winningShot = null;
+    prevTrail = null;
+    crashEffect = null;
+    sinkEffect = null;
+    particles = [];
+    resultCard.hidden = true;
+    phase = 'idle';
+
+    if (!keepGhost) {
+      ghostData = null;
+      ghostSim = null;
+      ghostLooping = false;
+      if (!keepHash) clearChallengeHash();
+      updateGhostBanner();
+    } else if (ghostData) {
+      prepareGhostReplay();
+    }
+    syncCount();
+    resetBallToTee(true);
+  }
+
+  function prepareGhostReplay() {
+    if (!ghostData) {
+      ghostSim = null;
+      ghostLooping = false;
+      return;
+    }
+    ghostSim = P.simulateTrajectory(currentLevel, ghostData.angle, ghostData.speed, {
+      sampleEvery: 2,
+      recordPoints: true
+    });
+    ghostClock = 0;
+    ghostLooping = true;
+  }
+
+  function restoreDailyState() {
+    mode = 'daily';
+    dateKey = P.getDailyDateKey();
+    dailyLevels = P.generateDailyCourse(dateKey);
+    const rec = loadDailyRecord(dateKey);
+    if (rec) {
+      dailyStrokes = rec.strokes.slice();
+      dailyBestShots = rec.bestShots.slice();
+    } else {
+      dailyStrokes = [null, null, null];
+      dailyBestShots = [null, null, null];
+    }
+
+    const firstOpen = dailyStrokes.findIndex(v => !Number.isInteger(v));
+    if (firstOpen === -1) {
+      dailyIndex = 2;
+      startHole(dailyLevels[2], { keepGhost: false });
+      strokes = dailyStrokes[2];
+      winningShot = dailyBestShots[2];
+      holeCleared = true;
+      dailyCompleted = true;
+      phase = 'sunk';
+      syncCount();
+      renderResultCard();
+      updateHUD();
+    } else {
+      dailyIndex = firstOpen;
+      startHole(dailyLevels[dailyIndex], { keepGhost: false });
+    }
+  }
+
+  function switchMode(nextMode) {
+    if (mode === nextMode && !ghostData) return;
+    if (nextMode === 'daily') {
+      restoreDailyState();
+    } else {
+      mode = 'practice';
+      practiceLevel = P.generatePracticeHole(practiceSeed);
+      startHole(practiceLevel, { keepGhost: false });
+    }
+  }
+
+  function retryHole() {
+    const keepGhost = Boolean(ghostData && isGhostForCurrentHole());
+    const shouldOfferUndo = strokes > 0 && !holeCleared && !dailyCompleted;
+    const snapshot = shouldOfferUndo
+      ? {
+          levelId: currentLevel.id,
+          strokes,
+          lastShot: lastShot ? { ...lastShot } : null,
+          prevTrail: prevTrail ? prevTrail.slice() : null
+        }
+      : null;
+
+    startHole(currentLevel, { keepGhost });
+
+    if (snapshot) {
+      showToast(t('resetDone'), {
+        actionLabel: t('undo'),
+        onAction: () => {
+          if (currentLevel.id !== snapshot.levelId || holeCleared) return;
+          strokes = snapshot.strokes;
+          lastShot = snapshot.lastShot;
+          prevTrail = snapshot.prevTrail;
+          syncCount();
+          updateHUD();
+        }
+      });
+    }
+  }
+
+  function nextHole() {
+    if (mode === 'daily') {
+      if (!Number.isInteger(dailyStrokes[dailyIndex])) {
+        showToast(t('finishHoleFirst'));
+        return;
+      }
+      if (dailyIndex < 2) {
+        dailyIndex += 1;
+        startHole(dailyLevels[dailyIndex], { keepGhost: false });
+      } else {
+        // Starting a fresh daily run: keep bestTotal and offer Undo (R099)
+        const prevSnapshot = {
+          dailyIndex,
+          dailyStrokes: dailyStrokes.slice(),
+          dailyBestShots: dailyBestShots.slice(),
+          dailyCompleted,
+          holeCleared,
+          strokes,
+          winningShot: winningShot ? { ...winningShot } : null
+        };
+        dailyIndex = 0;
+        dailyStrokes = [null, null, null];
+        dailyBestShots = [null, null, null];
+        saveDailyProgress(null);
+        startHole(dailyLevels[0], { keepGhost: false });
+        showToast(t('dailyResetDone'), {
+          actionLabel: t('undo'),
+          onAction: () => {
+            if (mode !== 'daily') return;
+            dailyIndex = prevSnapshot.dailyIndex;
+            dailyStrokes = prevSnapshot.dailyStrokes.slice();
+            dailyBestShots = prevSnapshot.dailyBestShots.slice();
+            saveDailyProgress(
+              dailyStrokes.every(Number.isInteger)
+                ? dailyStrokes.reduce((a, b) => a + b, 0)
+                : null
+            );
+            startHole(dailyLevels[dailyIndex], { keepGhost: false });
+            strokes = prevSnapshot.strokes;
+            winningShot = prevSnapshot.winningShot;
+            holeCleared = prevSnapshot.holeCleared;
+            dailyCompleted = prevSnapshot.dailyCompleted;
+            if (holeCleared) {
+              phase = 'sunk';
+              renderResultCard();
+            }
+            syncCount();
+            updateHUD();
+          }
+        });
+      }
+    } else {
+      practiceSeed = ((Math.imul(practiceSeed, 1664525) + 1013904223) >>> 0) || 1;
+      practiceNumber += 1;
+      safeSet(PRACTICE_KEY, String(practiceSeed));
+      practiceLevel = P.generatePracticeHole(practiceSeed);
+      startHole(practiceLevel, { keepGhost: false });
+    }
+  }
+
+  function isGhostForCurrentHole() {
+    if (!ghostData) return false;
+    if (ghostData.isDaily) {
+      return mode === 'daily' && ghostData.dateKey === dateKey && ghostData.holeIndex === dailyIndex;
+    }
+    return mode === 'practice' && ghostData.seed === practiceSeed;
+  }
+
+  function buildGhostHash(shot, opts) {
+    if (!shot || !Number.isFinite(shot.angle) || !Number.isFinite(shot.speed)) return '';
+    const isDaily = opts && typeof opts.isDaily === 'boolean' ? opts.isDaily : mode === 'daily';
+    const holeIdx = opts && Number.isInteger(opts.holeIndex) ? opts.holeIndex : (isDaily ? dailyIndex : 0);
+    return P.encodeChallenge({
+      isDaily,
+      dateKey: isDaily ? dateKey : null,
+      seed: isDaily ? 0 : practiceSeed,
+      holeIndex: holeIdx,
+      strokes: Math.max(1, shot.strokes || 1),
+      angle: shot.angle,
+      speed: shot.speed
+    });
+  }
+
+  function buildHoleSeedHash(opts) {
+    const isDaily = opts && typeof opts.isDaily === 'boolean' ? opts.isDaily : mode === 'daily';
+    const holeIdx = opts && Number.isInteger(opts.holeIndex) ? opts.holeIndex : (isDaily ? dailyIndex : 0);
+    return P.encodeHoleSeed({
+      isDaily,
+      dateKey: isDaily ? dateKey : null,
+      seed: isDaily ? 0 : practiceSeed,
+      holeIndex: holeIdx
+    });
+  }
+
+  function pickBestDailyShotIndex() {
+    let bestIdx = -1;
+    let bestStrokes = Infinity;
+    for (let i = 0; i < 3; i++) {
+      const s = dailyBestShots[i];
+      if (s && Number.isFinite(s.angle) && Number.isFinite(s.speed)) {
+        const st = Number.isInteger(s.strokes) ? s.strokes : (dailyStrokes[i] || 99);
+        if (st < bestStrokes) {
+          bestStrokes = st;
+          bestIdx = i;
+        }
+      }
+    }
+    return bestIdx;
+  }
+
+  function formatShareUrl(encodedHash) {
+    if (location.protocol !== 'file:') {
+      const base = location.origin + location.pathname;
+      return encodedHash ? (base + '#' + encodedHash) : base;
+    }
+    return encodedHash ? ('#' + encodedHash) : '';
+  }
+
+  function buildDailyReportText(shareUrl) {
+    const total = dailyStrokes.reduce((acc, v) => acc + (v || 0), 0);
+    const totalPar = dailyLevels.reduce((acc, l) => acc + l.par, 0);
+    const diff = total - totalPar;
+    const diffLabel = diff === 0 ? 'E' : (diff > 0 ? '+' + diff : String(diff));
+    const holesLine = dailyStrokes
+      .map((st, i) => 'H' + (i + 1) + ' ' + (st ?? '-') + (st === 1 ? '★' : ''))
+      .join(' · ');
+    const lines = [
+      'Orbit Golf · ' + P.formatDailyDate(dateKey),
+      holesLine + ' — ' + total + ' (' + diffLabel + ')'
+    ];
+    if (shareUrl) lines.push(shareUrl);
+    return lines.join('\n');
+  }
+
+  async function writeClipboard(text) {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch {}
+    try {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      return Boolean(ok);
+    } catch {
+      return false;
+    }
+  }
+
+  async function copyShareLink(preferDailyReport) {
+    audio.unlock();
+    let payload = '';
+    let toastKey = 'copied';
+    let encodedHash = '';
+
+    if (preferDailyReport && mode === 'daily' && dailyCompleted) {
+      const bestIdx = pickBestDailyShotIndex();
+      encodedHash = bestIdx >= 0
+        ? buildGhostHash(dailyBestShots[bestIdx], { isDaily: true, holeIndex: bestIdx })
+        : buildHoleSeedHash({ isDaily: true, holeIndex: 0 });
+      const url = formatShareUrl(encodedHash);
+      payload = buildDailyReportText(url);
+      toastKey = 'copiedDaily';
+    } else if (winningShot) {
+      // Only attach #g=... ghost trajectory after actually sinking the hole (never leak verifiedShot or crashed shots).
+      encodedHash = buildGhostHash(winningShot);
+      payload = formatShareUrl(encodedHash);
+      toastKey = 'copied';
+    } else {
+      // Before sinking: share pure hole seed (#s=...) with zero spoilers.
+      encodedHash = buildHoleSeedHash();
+      payload = formatShareUrl(encodedHash);
+      toastKey = 'copiedHole';
+    }
+
+    if (!payload) return;
+    if (location.protocol !== 'file:' && encodedHash) {
+      try { history.replaceState(null, '', '#' + encodedHash); } catch {}
+    }
+    const ok = await writeClipboard(payload);
+    showToast(ok ? t(toastKey) : t('copyFailed'));
+  }
+
+  function applyHashChallenge() {
+    const decoded = P.decodeChallenge(location.hash);
+    if (decoded) {
+      ghostData = decoded;
+      if (decoded.isDaily) {
+        mode = 'daily';
+        dateKey = decoded.dateKey;
+        dailyLevels = P.generateDailyCourse(dateKey);
+        const rec = loadDailyRecord(dateKey);
+        dailyStrokes = rec ? rec.strokes.slice() : [null, null, null];
+        dailyBestShots = rec ? rec.bestShots.slice() : [null, null, null];
+        dailyIndex = decoded.holeIndex;
+        startHole(dailyLevels[dailyIndex], { keepGhost: true, keepHash: true });
+      } else {
+        mode = 'practice';
+        practiceSeed = decoded.seed;
+        practiceNumber = 1;
+        practiceLevel = P.generatePracticeHole(practiceSeed);
+        startHole(practiceLevel, { keepGhost: true, keepHash: true });
+      }
+      updateGhostBanner();
+      return true;
+    }
+
+    const seedOnly = P.decodeHoleSeed(location.hash);
+    if (seedOnly) {
+      ghostData = null;
+      ghostSim = null;
+      ghostLooping = false;
+      if (seedOnly.isDaily) {
+        mode = 'daily';
+        dateKey = seedOnly.dateKey;
+        dailyLevels = P.generateDailyCourse(dateKey);
+        const rec = loadDailyRecord(dateKey);
+        dailyStrokes = rec ? rec.strokes.slice() : [null, null, null];
+        dailyBestShots = rec ? rec.bestShots.slice() : [null, null, null];
+        dailyIndex = seedOnly.holeIndex;
+        startHole(dailyLevels[dailyIndex], { keepGhost: false, keepHash: true });
+      } else {
+        mode = 'practice';
+        practiceSeed = seedOnly.seed;
+        practiceNumber = 1;
+        practiceLevel = P.generatePracticeHole(practiceSeed);
+        startHole(practiceLevel, { keepGhost: false, keepHash: true });
+      }
+      updateGhostBanner();
+      return true;
+    }
+
+    return false;
+  }
+
+  function spawnBurst(x, y, color, countNum, speedBase) {
+    if (reducedMotion) return;
+    for (let i = 0; i < countNum; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = speedBase * (0.45 + Math.random() * 0.9);
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd,
+        life: 0.45 + Math.random() * 0.35,
+        age: 0,
+        r: 1.4 + Math.random() * 2.2,
+        color
+      });
+    }
+  }
+
+  function renderResultCard() {
+    const ghostNote = el('resultGhost');
+    const scorecard = el('scorecard');
+    const nextBtn = el('resultNext');
+    const shareBtn = el('resultShare');
+
+    if (dailyCompleted) {
+      const total = dailyStrokes.reduce((acc, v) => acc + (v || 0), 0);
+      const totalPar = dailyLevels.reduce((acc, l) => acc + l.par, 0);
+      const rec = loadDailyRecord(dateKey);
+      el('resultKicker').textContent = P.formatDailyDate(dateKey);
+      el('resultTitle').textContent = t('dailyDoneTitle');
+      const diff = total - totalPar;
+      const diffLabel = diff === 0 ? 'E' : (diff > 0 ? '+' + diff : String(diff));
+      const bestVal = rec && Number.isInteger(rec.bestTotal) ? rec.bestTotal : total;
+      el('resultSub').textContent = t('totalStrokes') + ' ' + total + ' (' + diffLabel + ') · ' +
+        t('bestDaily') + ' ' + bestVal;
+      ghostNote.hidden = true;
+      scorecard.hidden = false;
+      scorecard.replaceChildren();
+      dailyLevels.forEach((lvl, i) => {
+        const cell = document.createElement('div');
+        cell.className = 'score-cell' + (dailyStrokes[i] === 1 ? ' is-ace' : '');
+        const label = document.createElement('small');
+        label.textContent = t('holeLabel') + ' ' + (i + 1) + ' · P' + lvl.par;
+        const val = document.createElement('strong');
+        val.textContent = String(dailyStrokes[i] ?? '—');
+        cell.append(label, val);
+        scorecard.appendChild(cell);
+      });
+      shareBtn.textContent = t('shareDailyReport');
+      nextBtn.textContent = t('playPractice');
+    } else {
+      const isAce = strokes === 1;
+      el('resultKicker').textContent = mode === 'daily'
+        ? t('dailyBadge') + ' ' + (dailyIndex + 1) + '/3 · ' + t('parLabel') + ' ' + currentLevel.par
+        : t('practiceBadge') + ' #' + practiceNumber + ' · ' + t('parLabel') + ' ' + currentLevel.par;
+      el('resultTitle').textContent = isAce ? t('holeInOne') : t('sunkTitle');
+      el('resultSub').textContent = strokes + ' ' + t('shotUnit');
+      scorecard.hidden = true;
+
+      if (ghostData && isGhostForCurrentHole()) {
+        ghostNote.hidden = false;
+        if (strokes < ghostData.strokes) {
+          ghostNote.textContent = t('ghostBeat') + ' (-' + (ghostData.strokes - strokes) + ')';
+        } else if (strokes === ghostData.strokes) {
+          ghostNote.textContent = t('ghostTie');
+        } else {
+          ghostNote.textContent = t('ghostLose');
+        }
+      } else {
+        ghostNote.hidden = true;
+      }
+      shareBtn.textContent = t('shareDaily');
+      nextBtn.textContent = t('nextHole');
+    }
+    resultCard.hidden = false;
+  }
+
+  function handleSink() {
+    phase = 'sunk';
+    holeCleared = true;
+    audio.stopProximity();
+    const isAce = strokes === 1;
+    audio.playSink(isAce);
+    sinkEffect = { x: currentLevel.goal.x, y: currentLevel.goal.y, age: 0 };
+    spawnBurst(currentLevel.goal.x, currentLevel.goal.y, '#e4c57a', 24, 95);
+    winningShot = { angle: lastShot.angle, speed: lastShot.speed, strokes };
+
+    if (mode === 'daily') {
+      dailyStrokes[dailyIndex] = strokes;
+      dailyBestShots[dailyIndex] = winningShot;
+      if (dailyStrokes.every(v => Number.isInteger(v))) {
+        dailyCompleted = true;
+        saveDailyProgress(dailyStrokes.reduce((a, b) => a + b, 0));
+      } else {
+        saveDailyProgress(null);
+      }
+    }
+    syncCount();
+    renderResultCard();
+    updateHUD();
+  }
+
+  function handleMiss(status, planetIndex) {
+    prevTrail = activeTrail.length > 2 ? activeTrail.slice() : prevTrail;
+    if (status === 'crash') {
+      audio.playCrash();
+      const hitP = currentLevel.planets[planetIndex];
+      crashEffect = {
+        x: ball.x,
+        y: ball.y,
+        px: hitP ? hitP.x : ball.x,
+        py: hitP ? hitP.y : ball.y,
+        age: 0
+      };
+      spawnBurst(ball.x, ball.y, '#d9a48a', 14, 72);
+      showToast(t('crashHint'));
+    } else if (status === 'oob') {
+      audio.playRecall();
+      showToast(t('oobHint'));
+    } else {
+      audio.playRecall();
+      showToast(t('timeoutHint'));
+    }
+    resetBallToTee(false);
+  }
+
+  function launchBall(angle, speed) {
+    hasAimedOnce = true;
+    strokes += 1;
+    lastShot = { angle, speed, strokes };
+    syncCount();
+    const initAcc = P.computeAccel(currentLevel.tee.x, currentLevel.tee.y, currentLevel.planets, currentLevel.goal);
+    ball = {
+      x: currentLevel.tee.x,
+      y: currentLevel.tee.y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      ax: initAcc.ax,
+      ay: initAcc.ay,
+      prox: initAcc.maxProx,
+      t: 0
+    };
+    activeTrail = [{ x: ball.x, y: ball.y }];
+    accumulator = 0;
+    phase = 'flying';
+    if (ghostData) {
+      ghostClock = 0;
+      ghostLooping = false;
+    }
+    spawnBurst(ball.x, ball.y, '#f4f1ea', 9, 55);
+    audio.playLaunch(Math.min(1, (speed - W.MIN_SPEED) / (W.MAX_SPEED - W.MIN_SPEED)));
+    updateHUD();
+  }
+
+  function resizeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(rect.width * dpr);
+    canvas.height = Math.round(rect.height * dpr);
+    viewW = rect.width;
+    viewH = rect.height;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const padX = 14;
+    const padY = 14;
+    scale = Math.min((viewW - padX * 2) / W.W, (viewH - padY * 2) / W.H);
+    offsetX = (viewW - W.W * scale) * 0.5;
+    offsetY = (viewH - W.H * scale) * 0.5;
+  }
+
+  function screenToWorld(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: (clientX - rect.left - offsetX) / scale,
+      y: (clientY - rect.top - offsetY) / scale
+    };
+  }
+
+  // Pointer controls (one-thumb slingshot from anywhere on arena)
+  canvas.addEventListener('pointerdown', e => {
+    audio.unlock();
+    if (helpDialog.open || !resultCard.hidden) return;
+    if (phase === 'flying') {
+      // Tap to recall early without frustration
+      prevTrail = activeTrail.length > 2 ? activeTrail.slice() : prevTrail;
+      audio.playRecall();
+      resetBallToTee(false);
+      return;
+    }
+    if (phase !== 'idle') return;
+    aimPointerId = e.pointerId;
+    canvas.setPointerCapture(e.pointerId);
+    const p = screenToWorld(e.clientX, e.clientY);
+    aimStartX = p.x;
+    aimStartY = p.y;
+    aimSpeed = 0;
+    aimPower01 = 0;
+    aimPreview = [];
+    phase = 'aiming';
+    updateHUD();
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (phase !== 'aiming' || e.pointerId !== aimPointerId) return;
+    const p = screenToWorld(e.clientX, e.clientY);
+    const dx = aimStartX - p.x;
+    const dy = aimStartY - p.y;
+    const dist = Math.hypot(dx, dy);
+    const wasCancel = aimSpeed < W.MIN_SPEED;
+    if (dist < W.MIN_DRAG) {
+      aimSpeed = 0;
+      aimPower01 = 0;
+      aimPreview = [];
+      audio.updateAim(0);
+      if (!wasCancel) updateHUD();
+      return;
+    }
+    aimAngle = Math.atan2(dy, dx);
+    aimSpeed = P.speedFromDrag(dist);
+    aimPower01 = (aimSpeed - W.MIN_SPEED) / (W.MAX_SPEED - W.MIN_SPEED);
+    aimPreview = P.predictAimPoints(currentLevel, aimAngle, aimSpeed).points;
+    audio.updateAim(aimPower01);
+    if (wasCancel) updateHUD();
+  });
+
+  function cancelAim() {
+    if (phase !== 'aiming') return;
+    audio.stopAim();
+    aimPointerId = null;
+    aimSpeed = 0;
+    aimPower01 = 0;
+    aimPreview = [];
+    phase = 'idle';
+    updateHUD();
+  }
+
+  canvas.addEventListener('pointerup', e => {
+    if (phase !== 'aiming' || e.pointerId !== aimPointerId) return;
+    const canFire = aimSpeed >= W.MIN_SPEED;
+    const fireAngle = aimAngle;
+    const fireSpeed = aimSpeed;
+    cancelAim();
+    if (canFire) launchBall(fireAngle, fireSpeed);
+  });
+
+  canvas.addEventListener('pointercancel', cancelAim);
+
+  // Wire buttons
+  language.onchange = () => {
+    choice = matchLanguage(language.value);
+    if (choice) safeSet(LANG_KEY, choice);
+    else safeRemove(LANG_KEY);
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+  window.addEventListener('languagechange', () => { if (!choice) translate(); });
+
+  el('help').onclick = () => {
+    audio.unlock();
+    helpDialog.showModal();
+  };
+  el('mute').onclick = () => {
+    const next = !audio.isMuted();
+    audio.setMuted(next);
+    safeSet(MUTE_KEY, next ? '1' : '0');
+    if (!next) audio.unlock();
+    updateMuteUI();
+  };
+  el('modeDaily').onclick = () => { audio.unlock(); switchMode('daily'); };
+  el('modePractice').onclick = () => { audio.unlock(); switchMode('practice'); };
+  el('resetHole').onclick = () => { audio.unlock(); retryHole(); };
+  el('nextHole').onclick = () => { audio.unlock(); nextHole(); };
+  el('share').onclick = () => copyShareLink(dailyCompleted);
+  el('resultShare').onclick = () => copyShareLink(dailyCompleted);
+  el('resultReplay').onclick = () => { audio.unlock(); retryHole(); };
+  el('resultNext').onclick = () => {
+    audio.unlock();
+    if (dailyCompleted) switchMode('practice');
+    else nextHole();
+  };
+  el('ghostReplay').onclick = () => {
+    audio.unlock();
+    if (ghostData) {
+      ghostClock = 0;
+      ghostLooping = true;
+    }
+  };
+  el('ghostDismiss').onclick = () => {
+    ghostData = null;
+    ghostSim = null;
+    ghostLooping = false;
+    if (location.protocol !== 'file:' && location.hash.includes('g=')) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+    updateGhostBanner();
+  };
+
+  window.addEventListener('keydown', e => {
+    if (helpDialog.open) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'escape') {
+      if (phase === 'aiming') cancelAim();
+      else if (phase === 'flying') {
+        prevTrail = activeTrail.length > 2 ? activeTrail.slice() : prevTrail;
+        audio.playRecall();
+        resetBallToTee(false);
+      }
+    } else if (k === 'r') {
+      retryHole();
+    } else if (k === 'n') {
+      nextHole();
+    } else if (k === 'm') {
+      el('mute').click();
+    }
+  });
+
+  window.addEventListener('hashchange', () => {
+    applyHashChallenge();
+  });
+
+  window.addEventListener('resize', resizeCanvas);
+
+  // Rendering helpers
+  function drawBackground() {
+    const grad = ctx.createRadialGradient(viewW * 0.5, viewH * 0.25, 10, viewW * 0.5, viewH * 0.5, Math.max(viewW, viewH) * 0.8);
+    grad.addColorStop(0, '#121b2d');
+    grad.addColorStop(0.6, '#0b111e');
+    grad.addColorStop(1, '#070b14');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      const twinkle = reducedMotion ? 1 : (0.76 + 0.24 * Math.sin(animTime * s.speed + s.phase));
+      ctx.fillStyle = 'rgba(235, 231, 220, ' + (s.alpha * twinkle).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(s.x * viewW, s.y * viewH, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawArenaFrame() {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(218, 224, 238, 0.11)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 6]);
+    ctx.beginPath();
+    ctx.roundRect(6, 6, W.W - 12, W.H - 12, 16);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPlanets() {
+    const gx = currentLevel.goal.x;
+    const gy = currentLevel.goal.y;
+
+    for (let i = 0; i < currentLevel.planets.length; i++) {
+      const p = currentLevel.planets[i];
+      const pal = W.PLANET_PALETTES[p.palette % W.PLANET_PALETTES.length];
+
+      // Concentric gravity well contour rings
+      const rings = [p.r * 1.9, p.r * 2.85];
+      for (let ri = 0; ri < rings.length; ri++) {
+        ctx.save();
+        ctx.strokeStyle = pal.ring;
+        ctx.globalAlpha = ri === 0 ? 0.65 : 0.34;
+        ctx.lineWidth = ri === 0 ? 1.1 : 0.85;
+        ctx.setLineDash(ri === 0 ? [3, 5] : [2, 8]);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, rings[ri], 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Soft gravitational halo wash
+      const halo = ctx.createRadialGradient(p.x, p.y, p.r * 0.9, p.x, p.y, p.r * 2.6);
+      halo.addColorStop(0, pal.ring);
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * 2.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Optional faint tilted planetary ring behind
+      if (p.rings) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(-0.34);
+        ctx.strokeStyle = 'rgba(218, 224, 238, 0.24)';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.r * 1.56, p.r * 0.4, 0, Math.PI, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Planet body lit gently toward the wormhole
+      const lx = gx - p.x;
+      const ly = gy - p.y;
+      const ll = Math.hypot(lx, ly) || 1;
+      const litX = p.x + (lx / ll) * p.r * 0.45;
+      const litY = p.y + (ly / ll) * p.r * 0.45;
+      const body = ctx.createRadialGradient(litX, litY, p.r * 0.12, p.x, p.y, p.r);
+      body.addColorStop(0, pal.hi);
+      body.addColorStop(0.55, pal.base);
+      body.addColorStop(1, pal.shade);
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      // Optional ring front arc
+      if (p.rings) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(-0.34);
+        ctx.strokeStyle = 'rgba(225, 229, 240, 0.32)';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, p.r * 1.56, p.r * 0.4, 0, 0, Math.PI);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+  }
+
+  function drawGoal() {
+    const g = currentLevel.goal;
+    const pulse = reducedMotion ? 1 : (0.94 + 0.06 * Math.sin(animTime * 2.4));
+
+    // Soft capture well field
+    const glow = ctx.createRadialGradient(g.x, g.y, W.GOAL_R * 0.3, g.x, g.y, W.GOAL_WELL_R * pulse);
+    glow.addColorStop(0, 'rgba(232, 200, 126, 0.38)');
+    glow.addColorStop(0.45, 'rgba(232, 200, 126, 0.14)');
+    glow.addColorStop(1, 'rgba(232, 200, 126, 0)');
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(g.x, g.y, W.GOAL_WELL_R * pulse, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Inner dark horizon & crisp golden rim
+    ctx.fillStyle = '#070a12';
+    ctx.beginPath();
+    ctx.arc(g.x, g.y, W.GOAL_R - 1.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = '#e8c87e';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.arc(g.x, g.y, W.GOAL_R, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Rotating subtle outer orbital ticks
+    ctx.save();
+    ctx.translate(g.x, g.y);
+    ctx.rotate(reducedMotion ? 0 : animTime * 0.55);
+    ctx.strokeStyle = 'rgba(232, 200, 126, 0.48)';
+    ctx.lineWidth = 1.25;
+    for (let i = 0; i < 3; i++) {
+      const a0 = i * (Math.PI * 2 / 3);
+      ctx.beginPath();
+      ctx.arc(0, 0, W.GOAL_R + 7, a0, a0 + 0.65);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    if (sinkEffect) {
+      const k = Math.min(1, sinkEffect.age / 0.7);
+      ctx.strokeStyle = 'rgba(232, 200, 126, ' + (1 - k).toFixed(3) + ')';
+      ctx.lineWidth = 2.5 * (1 - k) + 0.5;
+      ctx.beginPath();
+      ctx.arc(g.x, g.y, W.GOAL_R + k * 46, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  function drawTee() {
+    const tee = currentLevel.tee;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(244, 241, 234, 0.28)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.arc(tee.x, tee.y, 13, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(244, 241, 234, 0.4)';
+    ctx.beginPath();
+    ctx.arc(tee.x, tee.y, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawRibbon(pts, strokeStyle, width, dash) {
+    if (!pts || pts.length < 2) return;
+    ctx.save();
+    ctx.strokeStyle = strokeStyle;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawGhost() {
+    if (!ghostSim || !ghostSim.points || ghostSim.points.length < 2) return;
+    const pts = ghostSim.points;
+    drawRibbon(pts, 'rgba(110, 200, 196, 0.28)', 1.7, [4, 5]);
+
+    const totalT = Math.max(0.25, ghostSim.time || 1);
+    const tNow = ghostLooping ? (ghostClock % (totalT + 1.0)) : Math.min(ghostClock, totalT);
+    if (tNow > totalT) return;
+
+    // Interpolate ghost position at tNow
+    let gx = pts[0].x;
+    let gy = pts[0].y;
+    for (let i = 1; i < pts.length; i++) {
+      if (pts[i].t >= tNow) {
+        const a = pts[i - 1];
+        const b = pts[i];
+        const span = Math.max(1e-5, b.t - a.t);
+        const f = (tNow - a.t) / span;
+        gx = a.x + (b.x - a.x) * f;
+        gy = a.y + (b.y - a.y) * f;
+        break;
+      }
+      gx = pts[i].x;
+      gy = pts[i].y;
+    }
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(110, 200, 196, 0.24)';
+    ctx.beginPath();
+    ctx.arc(gx, gy, W.BALL_R + 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(130, 224, 218, 0.85)';
+    ctx.beginPath();
+    ctx.arc(gx, gy, W.BALL_R - 0.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawAim() {
+    if (phase !== 'aiming') return;
+
+    // Visual cancel-origin ring at finger touch start (MIN_DRAG radius)
+    const inCancelZone = aimSpeed < W.MIN_SPEED;
+    ctx.save();
+    ctx.strokeStyle = inCancelZone ? 'rgba(235, 231, 222, 0.36)' : 'rgba(235, 231, 222, 0.16)';
+    ctx.lineWidth = inCancelZone ? 1.3 : 1;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath();
+    ctx.arc(aimStartX, aimStartY, W.MIN_DRAG, 0, Math.PI * 2);
+    ctx.stroke();
+    if (inCancelZone) {
+      ctx.fillStyle = 'rgba(235, 231, 222, 0.34)';
+      ctx.beginPath();
+      ctx.arc(aimStartX, aimStartY, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    if (inCancelZone) return;
+    const tee = currentLevel.tee;
+    const dragDist = P.dragFromSpeed(aimSpeed);
+    const pullX = tee.x - Math.cos(aimAngle) * dragDist * 0.65;
+    const pullY = tee.y - Math.sin(aimAngle) * dragDist * 0.65;
+
+    // Slingshot pull line behind tee
+    ctx.save();
+    ctx.strokeStyle = 'rgba(235, 231, 222, 0.35)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(tee.x, tee.y);
+    ctx.lineTo(pullX, pullY);
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(228, 197, 122, ' + (0.35 + 0.55 * aimPower01).toFixed(3) + ')';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(pullX, pullY, 5 + aimPower01 * 2.5, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Radial power ring around tee
+    ctx.strokeStyle = 'rgba(228, 197, 122, 0.55)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(tee.x, tee.y, 18, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * aimPower01);
+    ctx.stroke();
+    ctx.restore();
+
+    // Dashed curved gravity trajectory prediction with fade
+    for (let i = 1; i < aimPreview.length; i++) {
+      const pt = aimPreview[i];
+      const frac = i / aimPreview.length;
+      const alpha = (1 - frac * 0.85) * 0.82;
+      const radius = Math.max(1.1, 2.7 - frac * 1.45);
+      ctx.fillStyle = 'rgba(244, 241, 234, ' + alpha.toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function drawBallAndTrails() {
+    if (prevTrail) {
+      drawRibbon(prevTrail, 'rgba(235, 231, 222, 0.14)', 1.3, [3, 6]);
+    }
+    if (activeTrail.length >= 2) {
+      drawRibbon(activeTrail, 'rgba(244, 241, 234, 0.52)', 2.1, null);
+    }
+
+    if (crashEffect) {
+      const k = Math.min(1, crashEffect.age / 0.5);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(217, 164, 138, ' + (1 - k).toFixed(3) + ')';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(crashEffect.x, crashEffect.y, 6 + k * 26, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    if (phase === 'sunk' || !ball) return;
+
+    // Proximity halo when skimming planet gravity well
+    if (phase === 'flying' && ball.prox > 0.12) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(228, 197, 122, ' + (ball.prox * 0.24).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, W.BALL_R + 6 + ball.prox * 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    const bGlow = ctx.createRadialGradient(ball.x, ball.y, 1, ball.x, ball.y, W.BALL_R + 5);
+    bGlow.addColorStop(0, 'rgba(255, 252, 245, 0.95)');
+    bGlow.addColorStop(0.55, 'rgba(244, 241, 234, 0.26)');
+    bGlow.addColorStop(1, 'rgba(244, 241, 234, 0)');
+    ctx.fillStyle = bGlow;
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, W.BALL_R + 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#f6f3ec';
+    ctx.beginPath();
+    ctx.arc(ball.x, ball.y, W.BALL_R, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawParticles() {
+    for (let i = 0; i < particles.length; i++) {
+      const pt = particles[i];
+      const a = Math.max(0, 1 - pt.age / pt.life);
+      ctx.globalAlpha = a;
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r * a + 0.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function tick(nowMs) {
+    if (!lastFrameMs) lastFrameMs = nowMs;
+    const rawDt = Math.min(0.05, Math.max(0, (nowMs - lastFrameMs) / 1000));
+    lastFrameMs = nowMs;
+    animTime += rawDt;
+
+    if (ghostData && (ghostLooping || phase === 'flying')) {
+      ghostClock += rawDt;
+    }
+
+    if (phase === 'flying' && ball) {
+      accumulator += rawDt;
+      let steps = 0;
+      let peakProx = 0;
+      while (accumulator >= W.DT && steps < 18) {
+        P.simulateStep(ball, currentLevel.planets, currentLevel.goal, W.DT);
+        if (ball.prox > peakProx) peakProx = ball.prox;
+        accumulator -= W.DT;
+        steps++;
+        if (steps % 2 === 0) {
+          activeTrail.push({ x: ball.x, y: ball.y });
+          if (activeTrail.length > 340) activeTrail.shift();
+        }
+        const term = P.checkTerminal(ball, currentLevel.planets, currentLevel.goal);
+        if (term) {
+          activeTrail.push({ x: ball.x, y: ball.y });
+          if (term.status === 'sink') handleSink();
+          else handleMiss(term.status, term.planetIndex);
+          break;
+        }
+      }
+      if (phase === 'flying') {
+        audio.updateGravityProx(Math.max(peakProx, ball.prox));
+      }
+    }
+
+    if (crashEffect) {
+      crashEffect.age += rawDt;
+      if (crashEffect.age >= 0.5) crashEffect = null;
+    }
+    if (sinkEffect) {
+      sinkEffect.age += rawDt;
+      if (sinkEffect.age >= 0.8) sinkEffect = null;
+    }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.age += rawDt;
+      pt.x += pt.vx * rawDt;
+      pt.y += pt.vy * rawDt;
+      pt.vx *= 0.96;
+      pt.vy *= 0.96;
+      if (pt.age >= pt.life) particles.splice(i, 1);
+    }
+
+    // Render frame
+    drawBackground();
+    ctx.save();
+    ctx.translate(offsetX, offsetY);
+    ctx.scale(scale, scale);
+    drawArenaFrame();
+    drawPlanets();
+    drawGoal();
+    drawTee();
+    drawGhost();
+    drawBallAndTrails();
+    drawAim();
+    drawParticles();
+    ctx.restore();
+
+    requestAnimationFrame(tick);
+  }
+
+  // Boot
+  translate();
+  if (!applyHashChallenge()) {
+    restoreDailyState();
+  }
+  resizeCanvas();
+  requestAnimationFrame(tick);
+})();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'orbit-golf-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
