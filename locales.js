@@ -75,7 +75,8 @@ const messages = {
     "undo": "Undo",
     "resetDone": "Hole reset",
     "dailyResetDone": "Started a fresh Daily 3 run",
-    "shortcutsHint": "Keys: R retry · N next · M mute · Esc cancel/recall"
+    "shortcutsHint": "Keys: R retry · N next · M mute · Esc cancel/recall",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -151,7 +152,8 @@ const messages = {
     "undo": "復原",
     "resetDone": "已重設本洞桿數",
     "dailyResetDone": "已重新開始今日 3 洞挑戰",
-    "shortcutsHint": "快捷鍵：R 重來 · N 下一洞 · M 靜音 · Esc 取消／召回"
+    "shortcutsHint": "快捷鍵：R 重來 · N 下一洞 · M 靜音 · Esc 取消／召回",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -227,7 +229,8 @@ const messages = {
     "undo": "撤销",
     "resetDone": "已重置本洞杆数",
     "dailyResetDone": "已重新开始今日 3 洞挑战",
-    "shortcutsHint": "快捷键：R 重来 · N 下一洞 · M 静音 · Esc 取消／召回"
+    "shortcutsHint": "快捷键：R 重来 · N 下一洞 · M 静音 · Esc 取消／召回",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "name": "日本語",
@@ -303,7 +306,8 @@ const messages = {
     "undo": "元に戻す",
     "resetDone": "ホールをリセットしました",
     "dailyResetDone": "デイリー3ホールを最初から開始しました",
-    "shortcutsHint": "キー操作：R リトライ · N 次へ · M ミュート · Esc キャンセル/戻す"
+    "shortcutsHint": "キー操作：R リトライ · N 次へ · M ミュート · Esc キャンセル/戻す",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "name": "한국어",
@@ -379,7 +383,8 @@ const messages = {
     "undo": "실행 취소",
     "resetDone": "홀이 초기화되었습니다",
     "dailyResetDone": "오늘의 데일리 3홀을 새로 시작했습니다",
-    "shortcutsHint": "단축키: R 다시하기 · N 다음 · M 음소거 · Esc 취소/회수"
+    "shortcutsHint": "단축키: R 다시하기 · N 다음 · M 음소거 · Esc 취소/회수",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "name": "Español",
@@ -455,7 +460,8 @@ const messages = {
     "undo": "Deshacer",
     "resetDone": "Hoyo reiniciado",
     "dailyResetDone": "Nueva ronda diaria iniciada",
-    "shortcutsHint": "Teclas: R reiniciar · N siguiente · M silencio · Esc cancelar"
+    "shortcutsHint": "Teclas: R reiniciar · N siguiente · M silencio · Esc cancelar",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "name": "Português",
@@ -531,7 +537,8 @@ const messages = {
     "undo": "Desfazer",
     "resetDone": "Buraco reiniciado",
     "dailyResetDone": "Nova rodada diária iniciada",
-    "shortcutsHint": "Teclas: R tentar novamente · N próximo · M mudo · Esc cancelar"
+    "shortcutsHint": "Teclas: R tentar novamente · N próximo · M mudo · Esc cancelar",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "name": "Français",
@@ -607,7 +614,8 @@ const messages = {
     "undo": "Annuler",
     "resetDone": "Trou réinitialisé",
     "dailyResetDone": "Nouvelle série quotidienne lancée",
-    "shortcutsHint": "Touches : R réessayer · N suivant · M muet · Échap annuler"
+    "shortcutsHint": "Touches : R réessayer · N suivant · M muet · Échap annuler",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "name": "Deutsch",
@@ -683,7 +691,8 @@ const messages = {
     "undo": "Rückgängig",
     "resetDone": "Loch zurückgesetzt",
     "dailyResetDone": "Neue Tagesrunde gestartet",
-    "shortcutsHint": "Tasten: R neu · N weiter · M stumm · Esc abbrechen"
+    "shortcutsHint": "Tasten: R neu · N weiter · M stumm · Esc abbrechen",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "name": "Italiano",
@@ -759,7 +768,8 @@ const messages = {
     "undo": "Annulla",
     "resetDone": "Buca azzerata",
     "dailyResetDone": "Nuova sfida giornaliera avviata",
-    "shortcutsHint": "Tasti: R riprova · N avanti · M muto · Esc annulla"
+    "shortcutsHint": "Tasti: R riprova · N avanti · M muto · Esc annulla",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "name": "Русский",
@@ -835,7 +845,8 @@ const messages = {
     "undo": "Отменить",
     "resetDone": "Лунка сброшена",
     "dailyResetDone": "Начата новая дневная серия",
-    "shortcutsHint": "Клавиши: R повтор · N далее · M звук · Esc отмена"
+    "shortcutsHint": "Клавиши: R повтор · N далее · M звук · Esc отмена",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "name": "Türkçe",
@@ -911,7 +922,8 @@ const messages = {
     "undo": "Geri al",
     "resetDone": "Delik sıfırlandı",
     "dailyResetDone": "Yeni günlük tur başlatıldı",
-    "shortcutsHint": "Tuşlar: R tekrar · N sonraki · M sessiz · Esc iptal"
+    "shortcutsHint": "Tuşlar: R tekrar · N sonraki · M sessiz · Esc iptal",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "name": "العربية",
@@ -987,7 +999,8 @@ const messages = {
     "undo": "تراجع",
     "resetDone": "تمت إعادة ضبط الحفرة",
     "dailyResetDone": "بدأت جولة يومية جديدة",
-    "shortcutsHint": "مفاتيح: R إعادة · N التالي · M كتم · Esc إلغاء"
+    "shortcutsHint": "مفاتيح: R إعادة · N التالي · M كتم · Esc إلغاء",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "name": "हिन्दी",
@@ -1063,7 +1076,8 @@ const messages = {
     "undo": "पूर्ववत करें",
     "resetDone": "होल रीसेट किया गया",
     "dailyResetDone": "नया दैनिक 3-होल दौर शुरू हुआ",
-    "shortcutsHint": "कुंजियाँ: R पुनः प्रयास · N अगला · M म्यूट · Esc रद्द"
+    "shortcutsHint": "कुंजियाँ: R पुनः प्रयास · N अगला · M म्यूट · Esc रद्द",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -1139,7 +1153,8 @@ const messages = {
     "undo": "পূর্বাবস্থায় ফিরুন",
     "resetDone": "হোল রিসেট হয়েছে",
     "dailyResetDone": "নতুন দৈনিক ৩-হোল রাউন্ড শুরু হয়েছে",
-    "shortcutsHint": "কী: R পুনরায় · N পরবর্তী · M মিউট · Esc বাতিল"
+    "shortcutsHint": "কী: R পুনরায় · N পরবর্তী · M মিউট · Esc বাতিল",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -1215,7 +1230,8 @@ const messages = {
     "undo": "Urungkan",
     "resetDone": "Hole direset",
     "dailyResetDone": "Ronde harian baru dimulai",
-    "shortcutsHint": "Tombol: R ulang · N lanjut · M bisu · Esc batal"
+    "shortcutsHint": "Tombol: R ulang · N lanjut · M bisu · Esc batal",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1291,7 +1307,8 @@ const messages = {
     "undo": "Hoàn tác",
     "resetDone": "Đã đặt lại hố",
     "dailyResetDone": "Đã bắt đầu lượt 3 hố mới",
-    "shortcutsHint": "Phím: R thử lại · N tiếp · M tắt tiếng · Esc hủy"
+    "shortcutsHint": "Phím: R thử lại · N tiếp · M tắt tiếng · Esc hủy",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "name": "ไทย",
@@ -1367,7 +1384,8 @@ const messages = {
     "undo": "เลิกทำ",
     "resetDone": "รีเซ็ตหลุมแล้ว",
     "dailyResetDone": "เริ่มรอบรายวัน 3 หลุมใหม่แล้ว",
-    "shortcutsHint": "ปุ่มลัด: R เริ่มใหม่ · N ถัดไป · M ปิดเสียง · Esc ยกเลิก"
+    "shortcutsHint": "ปุ่มลัด: R เริ่มใหม่ · N ถัดไป · M ปิดเสียง · Esc ยกเลิก",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
